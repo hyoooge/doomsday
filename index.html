@@ -1,2091 +1,634 @@
 <!DOCTYPE html>
-<!--
-================================================================================
-PROJECT: Doomsday: Last Survivors - Interactive Hero & Strategy Wiki
-FILE: dls-hero-guide_v0.2.0.html (Production Sync: index.html)
-VERSION: v0.2.0
-DATE: 2026-12-01
-AUTHOR: Lead Engineer & UI/UX Designer (AI Collaborator)
-PRODUCT OWNER: Virgil Joey Marzo
-
-VERSION HISTORY & CHANGELOG:
-- v0.2.0 (2026-12-01):
-  * ESTABLISHED VISUAL STANDARD (v0.2.0+):
-    - Custom SVG Tactical Portrait Illustrations & Specialty Emblems for every hero.
-    - Custom SVG Skill Icons for every active, passive, and awakened skill.
-    - Visual Hero Pairing Link Diagrams (Lead <-> Assistant SVG Portrait Cards with
-      synergy badges and role connectors).
-    - Interactive Visual Talent Tree Path Diagram (SVG node-graph illustrating
-      Primary Tree -> Core Keystones -> Secondary Tree priority routing).
-  * ROSTER EXPANSION (Wave 2 — 12 Heroes Total):
-    - Added 6 high-impact heroes: Adut, Raigoro, Tom, Elena, Martin, and Ammara.
-    - Retained Wave 1 roster: Rubina, Felix, Julia, Victor Blackwood,
-      Cynthia Calamity, and Charlie.
-  * Updated Hero Cards to showcase custom SVG artwork, skill icon previews, and
-    enhanced visual hierarchy while preserving the bright wiki aesthetic.
-- v0.1.0 (2026-12-01):
-  * Initial release of clean, bright wiki-style single-page architecture.
-  * Implemented modular HERO_DATABASE JSON object, Search/Filters, 4-Tab Hero
-    Dossier Modal, and built-in Changelog & Documentation Modal.
-  * Populated initial 6-hero test batch.
-================================================================================
--->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Doomsday: Last Survivors — Visual Hero & Strategy Wiki (v0.2.0)</title>
+  <title>Hero Dossier & Planner — v0.3.0</title>
   <style>
     :root {
-      --bg-page: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f1f5f9;
-      --border-light: #e2e8f0;
-      --border-med: #cbd5e1;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --accent-blue: #2563eb;
-      --accent-blue-hover: #1d4ed8;
-      --accent-blue-soft: #eff6ff;
-      --rarity-legendary: #b45309;
-      --rarity-legendary-bg: #fef3c7;
-      --rarity-legendary-border: #f59e0b;
-      --rarity-elite: #6d28d9;
-      --rarity-elite-bg: #ede9fe;
-      --rarity-elite-border: #8b5cf6;
-      --rarity-rare: #0369a1;
-      --rarity-rare-bg: #e0f2fe;
-      --rarity-rare-border: #0ea5e9;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.09);
-      --shadow-lg: 0 16px 38px rgba(15, 23, 42, 0.16);
-      --radius-md: 10px;
-      --radius-lg: 14px;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --ok: #34d399;
+      --warn: #fbbf24;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
     }
 
-    /* Top Sticky Header */
-    .wiki-header {
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-light);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .header-inner {
-      max-width: 1240px;
-      margin: 0 auto;
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #f59e0b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 16px;
-      letter-spacing: -0.5px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
-    }
-
-    .brand-title {
+    header h1 {
+      margin: 0;
       font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .brand-subtitle {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .version-badge {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-med);
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .version-badge:hover {
-      background: var(--accent-blue-soft);
-      border-color: var(--accent-blue);
-      color: var(--accent-blue);
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 24px 20px 64px;
-    }
-
-    /* Wiki Intro Banner */
-    .wiki-banner {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 20px 24px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .wiki-banner h1 {
-      font-size: 1.48rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .wiki-banner p {
-      color: var(--text-secondary);
-      font-size: 0.92rem;
-      max-width: 740px;
-    }
-
-    .roster-counter {
-      background: var(--accent-blue-soft);
-      border: 1px solid #bfdbfe;
-      color: var(--accent-blue);
-      padding: 9px 16px;
-      border-radius: var(--radius-md);
-      font-size: 0.85rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    /* Filter & Search Toolbar */
-    .toolbar {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      margin-bottom: 24px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .search-input {
-      flex: 1;
-      min-width: 240px;
-      padding: 10px 14px;
-      border: 1px solid var(--border-med);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      color: var(--text-primary);
-      background: var(--bg-page);
-      transition: border-color 0.15s;
-    }
-
-    .search-input:focus {
-      outline: none;
-      border-color: var(--accent-blue);
-      background: #fff;
-    }
-
-    .reset-btn {
-      padding: 10px 16px;
-      border: 1px solid var(--border-med);
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .reset-btn:hover {
-      background: var(--bg-subtle);
-    }
-
-    .filter-groups {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      align-items: center;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .filter-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-right: 4px;
-    }
-
-    .pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border-light);
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .pill:hover {
-      border-color: var(--border-med);
-    }
-
-    .pill.active {
-      background: var(--accent-blue);
-      color: #ffffff;
-      border-color: var(--accent-blue);
-    }
-
-    /* Hero Cards Grid */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 20px;
-    }
-
-    .hero-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--accent-blue);
-    }
-
-    .card-banner-art {
-      height: 86px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      overflow: hidden;
-      border-bottom: 1px solid var(--border-light);
-    }
-
-    .hero-card.Legendary .card-banner-art {
-      background: linear-gradient(125deg, #fffbeb 0%, #fef3c7 60%, #fde68a 100%);
-    }
-
-    .hero-card.Elite .card-banner-art {
-      background: linear-gradient(125deg, #f5f3ff 0%, #ede9fe 60%, #ddd6fe 100%);
-    }
-
-    .hero-card.Rare .card-banner-art {
-      background: linear-gradient(125deg, #f0f9ff 0%, #e0f2fe 60%, #bae6fd 100%);
-    }
-
-    .portrait-frame {
-      width: 66px;
-      height: 66px;
-      border-radius: 14px;
-      background: #ffffff;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 2px solid #ffffff;
-    }
-
-    .banner-right-badges {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      z-index: 2;
-    }
-
-    .card-body-pad {
-      padding: 16px 18px 18px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      justify-content: space-between;
-    }
-
-    .card-meta h2 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      margin-bottom: 1px;
-    }
-
-    .hero-epithet {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .badge-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
+      letter-spacing: 0.02em;
     }
 
     .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      letter-spacing: 0.02em;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .badge-rarity-Legendary { background: #ffffff; color: var(--rarity-legendary); border: 1px solid #fcd34d; }
-    .badge-rarity-Elite { background: #ffffff; color: var(--rarity-elite); border: 1px solid #c4b5fd; }
-    .badge-rarity-Rare { background: #ffffff; color: var(--rarity-rare); border: 1px solid #7dd3fc; }
-    .badge-specialty { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-light); }
-    .badge-tier { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-
-    .card-summary {
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .mini-skill-strip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 12px;
-      padding: 6px 8px;
-      background: var(--bg-page);
-      border-radius: 8px;
-      border: 1px solid var(--border-light);
-    }
-
-    .mini-skill-strip span {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-right: auto;
-    }
-
-    .mini-skill-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      background: #fff;
-      border: 1px solid var(--border-med);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .card-footer {
-      border-top: 1px solid var(--border-light);
-      padding-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-    }
-
-    .priority-mini {
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    .priority-mini span {
-      color: var(--accent-blue);
-      font-weight: 800;
-    }
-
-    .view-link {
-      color: var(--accent-blue);
-      font-weight: 700;
-    }
-
-    /* Modal Backdrop & Dialog */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(3px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-panel {
-      background: var(--bg-surface);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 960px;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-lg);
-      overflow: hidden;
-      border: 1px solid var(--border-light);
-    }
-
-    .modal-header {
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-page);
-      gap: 14px;
-    }
-
-    .modal-hero-identity {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .modal-portrait-lg {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
-      background: #fff;
-      border: 2px solid var(--border-med);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .modal-close {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-med);
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .modal-close:hover {
-      background: #fee2e2;
-      color: #b91c1c;
-      border-color: #fca5a5;
-    }
-
-    .modal-tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border-light);
-      background: var(--bg-surface);
-      padding: 0 24px;
-      overflow-x: auto;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      padding: 12px 14px;
-      border: none;
-      background: none;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      border-bottom: 3px solid transparent;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .tab-btn.active {
-      color: var(--accent-blue);
-      border-bottom-color: var(--accent-blue);
-    }
-
-    .modal-body {
-      padding: 24px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .tab-section {
-      display: none;
-    }
-
-    .tab-section.active {
-      display: block;
-    }
-
-    /* Profile Hero Showcase Banner inside Modal */
-    .profile-showcase {
-      display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: 20px;
-      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
-      border: 1px solid #dbeafe;
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 20px;
-      align-items: center;
-    }
-
-    .showcase-art-box {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .showcase-caption {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
       font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-top: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      margin-left: 8px;
     }
 
-    .info-grid {
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input[type="number"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    button:hover, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .roster-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .roster-item.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .wave-tag {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(167, 139, 250, 0.18);
+      color: var(--accent-2);
+    }
+
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .dossier-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .skills-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
+      margin: 12px 0;
     }
 
-    .info-box {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 11px 14px;
-    }
-
-    .info-box-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    .info-box-val {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .lore-card {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .lore-card h4 {
-      font-size: 0.84rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #92400e;
-      margin-bottom: 6px;
-    }
-
-    .lore-card p {
-      font-size: 0.92rem;
-      color: #451a03;
-    }
-
-    /* Skill Priority Banner & Visual Skill Cards */
-    .priority-callout {
-      background: var(--accent-blue-soft);
-      border: 1px solid #bfdbfe;
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin-bottom: 20px;
-    }
-
-    .priority-steps {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin: 10px 0;
-    }
-
-    .step-chip {
-      background: var(--accent-blue);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.84rem;
-      padding: 6px 12px;
+    .skill-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .step-arrow {
-      color: var(--text-muted);
-      font-weight: 800;
-    }
-
-    .skill-item {
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      background: var(--bg-surface);
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .skill-item.awakened {
-      border-color: #f59e0b;
-      background: linear-gradient(to right, #fffbeb, #ffffff);
-    }
-
-    .skill-icon-box {
-      width: 58px;
-      height: 58px;
-      border-radius: 12px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-med);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: inset 0 1px 2px rgba(255,255,255,0.8);
-    }
-
-    .skill-item.awakened .skill-icon-box {
-      background: #fef3c7;
-      border-color: #f59e0b;
-    }
-
-    .skill-content {
-      flex: 1;
-    }
-
-    .skill-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .skill-name {
-      font-weight: 800;
-      font-size: 1rem;
-      color: var(--text-primary);
-    }
-
-    .skill-tag {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-    }
-
-    .skill-desc {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    .skill-scaling {
-      font-size: 0.81rem;
-      background: var(--bg-page);
-      border: 1px solid var(--border-light);
-      padding: 8px 10px;
-      border-radius: 6px;
-      color: var(--text-primary);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    /* Visual Hero Pairing Cards */
-    .pairing-card {
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
-      background: var(--bg-surface);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .pairing-visual-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: var(--bg-page);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 10px;
-    }
-
-    .duo-portraits {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .duo-unit {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #fff;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border-med);
-    }
-
-    .duo-unit-role {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      font-weight: 800;
-      color: var(--text-muted);
-    }
-
-    .duo-unit-name {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .duo-link-badge {
-      background: var(--accent-blue);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    /* Visual Talent Tree Path Diagram */
-    .talent-diagram-card {
-      background: #ffffff;
-      border: 1px solid var(--border-med);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .talent-diagram-title {
-      font-size: 0.85rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .talent-svg-wrap {
-      width: 100%;
-      overflow-x: auto;
-      background: var(--bg-page);
-      border-radius: 10px;
-      border: 1px solid var(--border-light);
       padding: 10px;
     }
 
-    .talent-box {
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 14px;
-      background: #fff;
+    .skill-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 8px;
     }
 
-    .talent-box h4 {
-      font-size: 0.95rem;
-      margin-bottom: 8px;
-      color: var(--text-primary);
-    }
-
-    .talent-list {
-      padding-left: 20px;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-    }
-
-    .talent-list li {
-      margin-bottom: 6px;
-    }
-
-    /* Empty State & Footer */
-    .empty-state {
-      text-align: center;
-      padding: 48px 20px;
-      background: var(--bg-surface);
-      border: 1px dashed var(--border-med);
-      border-radius: var(--radius-lg);
-      color: var(--text-muted);
-      display: none;
-    }
-
-    .wiki-footer {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 20px;
-      border-top: 1px solid var(--border-light);
+    .synergy-list {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      gap: 8px;
+      margin-top: 8px;
     }
 
-    @media (max-width: 720px) {
-      .profile-showcase {
-        grid-template-columns: 1fr;
-      }
-      .skill-item {
-        flex-direction: column;
-      }
-      .modal-body { padding: 16px; }
-      .modal-header { padding: 14px 16px; }
+    .synergy-chip {
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ok);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
     }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 84px;
+      text-align: right;
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .over-cap { color: var(--warn); font-weight: 600; }
   </style>
 </head>
 <body>
-
-  <!-- Top Sticky Header -->
-  <header class="wiki-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon">DLS</div>
-        <div>
-          <div class="brand-title">Doomsday: Last Survivors Wiki</div>
-          <div class="brand-subtitle">Visual Commander Codex, Skill Graphics & Talent Blueprints</div>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button class="version-badge" id="openChangelogBtn" title="View Version History & Visual Standard">
-          Build v0.2.0 • Visual Standard & Docs
-        </button>
-      </div>
+  <header>
+    <div>
+      <h1>Hero Roster &amp; Planner <span class="badge">v0.3.0</span></h1>
+    </div>
+    <div class="toolbar">
+      <button id="tabDossier" class="active" type="button">Dossier &amp; Calculator</button>
+      <button id="tabCompare" type="button">Side-by-Side Comparison</button>
+      <button id="btnReset" type="button">Reset Points</button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Intro Banner -->
-    <section class="wiki-banner">
-      <div>
-        <h1>Commander & Hero Codex</h1>
-        <p>Click any hero dossier to view custom tactical portraits, illustrated skill icons, visual pairing synergy diagrams, and interactive talent tree routing maps.</p>
-      </div>
-      <div class="roster-counter" id="rosterCounter">Showing 12 of 12 Heroes</div>
+  <main>
+    <aside class="card">
+      <strong>Roster (Wave 1–3)</strong>
+      <div class="muted">Select a hero to inspect dossier &amp; talent points, or toggle compare slots.</div>
+      <div id="rosterList" class="roster-list"></div>
+    </aside>
+
+    <section class="workspace">
+      <div id="dossierView" class="card"></div>
+      <div id="compareView" class="card" style="display: none;"></div>
     </section>
-
-    <!-- Search & Multi-Filter Toolbar -->
-    <section class="toolbar" aria-label="Hero Filters">
-      <div class="search-row">
-        <input
-          type="text"
-          id="searchInput"
-          class="search-input"
-          placeholder="Search hero by name, role (e.g. Rally, Garrison, PvE, Shield), or keyword..."
-        />
-        <button type="button" class="reset-btn" id="resetFiltersBtn">Reset Filters</button>
-      </div>
-      <div class="filter-groups">
-        <div class="filter-group" id="rarityFilters">
-          <span class="filter-label">Rarity:</span>
-          <button class="pill active" data-rarity="ALL">All</button>
-          <button class="pill" data-rarity="Legendary">Legendary</button>
-          <button class="pill" data-rarity="Elite">Elite</button>
-          <button class="pill" data-rarity="Rare">Rare</button>
-        </div>
-        <div class="filter-group" id="specialtyFilters">
-          <span class="filter-label">Specialty:</span>
-          <button class="pill active" data-specialty="ALL">All</button>
-          <button class="pill" data-specialty="Infantry">Infantry</button>
-          <button class="pill" data-specialty="Rider">Rider</button>
-          <button class="pill" data-specialty="Ranged">Ranged</button>
-          <button class="pill" data-specialty="Leader">Leader / PvE</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Dynamic Hero Grid -->
-    <section class="hero-grid" id="heroGrid"></section>
-
-    <!-- Empty Filter Message -->
-    <div class="empty-state" id="emptyState">
-      <h3>No matching heroes found</h3>
-      <p>Try clearing your search term or resetting the Rarity and Specialty filters.</p>
-    </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="wiki-footer">
-    <div>Doomsday: Last Survivors Community Strategy Wiki • Visual Standard Architecture</div>
-    <div>Release Version: <strong>v0.2.0</strong> (12-Hero Roster + Full Visual Suite)</div>
-  </footer>
-
-  <!-- Hero Detail Modal -->
-  <div class="modal-backdrop" id="heroModal" role="dialog" aria-modal="true">
-    <div class="modal-panel">
-      <div class="modal-header">
-        <div class="modal-hero-identity">
-          <div class="modal-portrait-lg" id="modalHeroPortrait"></div>
-          <div>
-            <h2 id="modalHeroName" style="font-size:1.25rem; font-weight:800;">Hero Name</h2>
-            <div id="modalHeroSub" style="font-size:0.84rem; color:var(--text-muted);">Epithet • Specialty</div>
-          </div>
-        </div>
-        <button class="modal-close" id="closeHeroModal" aria-label="Close modal">✕</button>
-      </div>
-
-      <div class="modal-tabs" id="modalTabs">
-        <button class="tab-btn active" data-tab="profile">1. Profile & Story</button>
-        <button class="tab-btn" data-tab="skills">2. Skills & Upgrade Priority</button>
-        <button class="tab-btn" data-tab="pairings">3. Best Hero Pairings</button>
-        <button class="tab-btn" data-tab="talents">4. Recommended Talent Path</button>
-      </div>
-
-      <div class="modal-body" id="modalBody">
-        <!-- Populated dynamically via JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Changelog & Blueprint Modal -->
-  <div class="modal-backdrop" id="changelogModal" role="dialog" aria-modal="true">
-    <div class="modal-panel" style="max-width: 760px;">
-      <div class="modal-header">
-        <div>
-          <h2 style="font-size:1.2rem; font-weight:800;">Documentation, Visual Standard & Version History</h2>
-          <div style="font-size:0.82rem; color:var(--text-muted);">Architecture & Release Tracking</div>
-        </div>
-        <button class="modal-close" id="closeChangelogModal" aria-label="Close changelog">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="info-box" style="margin-bottom:16px; background:var(--bg-subtle);">
-          <div class="info-box-label">Permanent Visual Standard (Locked in v0.2.0+)</div>
-          <p style="font-size:0.9rem; color:var(--text-secondary); margin-top:4px;">
-            Every hero entry now enforces four mandatory visual assets: (1) <strong>Custom SVG Tactical Portrait & Emblem</strong>, (2) <strong>Illustrated Skill Icons</strong> for all 5 skills, (3) <strong>Visual Duo Synergy Cards</strong> for best pairings, and (4) an <strong>SVG Talent Tree Path Routing Diagram</strong>.
-          </p>
-        </div>
-
-        <div class="skill-item" style="flex-direction:column; gap:8px;">
-          <div class="skill-header" style="width:100%;">
-            <span class="skill-name">v0.2.0 — Visual Overhaul & Roster Wave 2 (12 Heroes)</span>
-            <span class="skill-tag" style="background:#dcfce7; color:#15803d;">2026-12-01 • Current</span>
-          </div>
-          <ul class="talent-list">
-            <li><strong>Hero Portraits & Banners:</strong> Added bespoke vector character portraits with rarity-graded backdrops and specialty icons.</li>
-            <li><strong>Illustrated Skill Icons:</strong> Created vector ability emblems (blades, shields, sniper reticles, bio-hazards, lightning bursts, medical crosses) for every skill.</li>
-            <li><strong>Visual Pairing Cards:</strong> Added side-by-side Lead + Assistant portrait synergy cards.</li>
-            <li><strong>Visual Talent Path Diagram:</strong> Built a dynamic SVG node-path flowchart showing exact Primary Tree, Core Keystone, and Secondary Tree routing.</li>
-            <li><strong>Wave 2 Roster Expansion:</strong> Added <strong>Adut, Raigoro, Tom, Elena, Martin,</strong> and <strong>Ammara</strong> (bringing total roster to 12).</li>
-          </ul>
-        </div>
-
-        <div class="skill-item" style="flex-direction:column; gap:6px; opacity:0.85;">
-          <div class="skill-header" style="width:100%;">
-            <span class="skill-name">v0.1.0 — Test Batch Prototype & Core Wiki Shell</span>
-            <span class="skill-tag">2026-12-01 • Archived</span>
-          </div>
-          <p class="skill-desc" style="margin-bottom:0;">
-            Initial bright wiki layout, search/filter toolbar, 4-tab hero modal, and 6-hero test batch (Rubina, Felix, Julia, Victor Blackwood, Cynthia Calamity, Charlie).
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    /**
-     * =========================================================================
-     * PROCEDURAL VECTOR ART & VISUAL DIAGRAM ENGINE (v0.2.0 STANDARD)
-     * Generates crisp, high-detail SVG portraits, skill icons, pairing cards,
-     * and talent tree path diagrams with zero external broken image links.
-     * =========================================================================
-     */
-    const VISUAL_ENGINE = {
-      // Custom Hero Portrait Generator (Character Silhouette + Tactical Gear + Rarity Aura)
-      getHeroPortraitSVG(hero, size = 64) {
-        const palettes = {
-          Legendary: { bg1: "#fef3c7", bg2: "#f59e0b", armor: "#1e293b", accent: "#d97706", visor: "#38bdf8" },
-          Elite:     { bg1: "#ede9fe", bg2: "#8b5cf6", armor: "#1e1b4b", accent: "#7c3aed", visor: "#a78bfa" },
-          Rare:      { bg1: "#e0f2fe", bg2: "#0ea5e9", armor: "#0f172a", accent: "#0284c7", visor: "#7dd3fc" }
-        };
-        const p = palettes[hero.rarity] || palettes.Legendary;
+    const STORAGE_KEY = "v0_3_0_talent_allocations";
+    const MAX_TALENT_POINTS = 70;
 
-        // Distinct headgear / tactical gear per archetype
-        const gearMap = {
-          blade: `<path d="M46 14 L54 44 L48 44 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>`,
-          helmet: `<path d="M18 24 C18 12, 46 12, 46 24 L48 30 L16 30 Z" fill="${p.armor}"/><rect x="21" y="22" width="22" height="5" rx="2" fill="${p.visor}"/>`,
-          hood: `<path d="M16 32 C16 12, 48 12, 48 32 L44 36 L20 36 Z" fill="${p.armor}"/><circle cx="27" cy="25" r="2" fill="${p.visor}"/><circle cx="37" cy="25" r="2" fill="${p.visor}"/>`,
-          goggles: `<rect x="20" y="19" width="24" height="7" rx="3" fill="#0f172a"/><circle cx="26" cy="22.5" r="2.5" fill="${p.visor}"/><circle cx="38" cy="22.5" r="2.5" fill="${p.visor}"/>`,
-          beret: `<path d="M18 20 C22 11, 46 13, 47 21 Z" fill="${p.accent}"/><rect x="22" y="23" width="20" height="4" rx="2" fill="#0f172a"/>`,
-          shield: `<path d="M44 26 L56 30 L54 48 L44 54 Z" fill="${p.accent}" stroke="#0f172a" stroke-width="1.5"/>`
-        };
-
-        const gear = gearMap[hero.artStyle] || gearMap.helmet;
-
-        return `
-          <svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="grad-${hero.id}-${size}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="${p.bg1}"/>
-                <stop offset="100%" stop-color="${p.bg2}" stop-opacity="0.35"/>
-              </linearGradient>
-            </defs>
-            <rect width="64" height="64" rx="12" fill="url(#grad-${hero.id}-${size})"/>
-            <!-- Tactical Grid Lines -->
-            <path d="M0 16 H64 M0 32 H64 M0 48 H64 M16 0 V64 M32 0 V64 M48 0 V64" stroke="${p.accent}" stroke-opacity="0.12" stroke-width="1"/>
-            <!-- Shoulders & Tactical Chestplate -->
-            <path d="M10 60 C12 44, 22 40, 32 40 C42 40, 52 44, 54 60 Z" fill="${p.armor}"/>
-            <path d="M24 41 L32 52 L40 41" fill="none" stroke="${p.accent}" stroke-width="2.5"/>
-            <!-- Head / Face -->
-            <rect x="22" y="16" width="20" height="22" rx="9" fill="#fed7aa" stroke="#9a3412" stroke-width="1"/>
-            ${gear}
-            <!-- Rarity Corner Pip -->
-            <polygon points="52,6 58,12 52,18 46,12" fill="${p.accent}" stroke="#ffffff" stroke-width="1.2"/>
-          </svg>
-        `;
-      },
-
-      // Specialty Icon Badge
-      getSpecialtySVG(specialty) {
-        const icons = {
-          Infantry: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-          Rider: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-          Ranged: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>`,
-          Leader: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
-        };
-        return icons[specialty] || icons.Leader;
-      },
-
-      // Custom Skill Icon Generator (for each skill type)
-      getSkillIconSVG(iconKey, isAwakened = false, size = 34) {
-        const color = isAwakened ? "#d97706" : "#2563eb";
-        const secondary = isAwakened ? "#f59e0b" : "#0f172a";
-        const shapes = {
-          slash: `<path d="M6 26 L26 6 M18 6 H26 V14" stroke="${color}" stroke-width="3" stroke-linecap="round"/><path d="M8 18 L14 24" stroke="${secondary}" stroke-width="2.5" stroke-linecap="round"/>`,
-          shield: `<path d="M16 4 L26 8 V16 C26 22 16 28 16 28 C16 28 6 22 6 16 V8 Z" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="2.5"/>`,
-          bolt: `<polygon points="17 3 7 17 15 17 13 29 25 14 16 14 17 3" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>`,
-          crosshair: `<circle cx="16" cy="16" r="10" fill="none" stroke="${color}" stroke-width="2.4"/><circle cx="16" cy="16" r="3" fill="${secondary}"/><path d="M16 3 V8 M16 24 V29 M3 16 H8 M24 16 H29" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`,
-          heal: `<rect x="13" y="5" width="6" height="22" rx="1.5" fill="#16a34a"/><rect x="5" y="13" width="22" height="6" rx="1.5" fill="#16a34a"/>`,
-          fury: `<path d="M16 4 C20 10, 26 13, 24 21 C23 25, 19 28, 16 28 C12 28, 8 24, 9 19 C10 15, 13 13, 13 10 C15 12, 16 8, 16 4 Z" fill="${color}" fill-opacity="0.25" stroke="${color}" stroke-width="2.3"/>`,
-          crown: `<path d="M5 23 L7 10 L13 16 L16 8 L19 16 L25 10 L27 23 Z" fill="${color}" fill-opacity="0.25" stroke="${color}" stroke-width="2.3" stroke-linejoin="round"/>`,
-          bio: `<circle cx="16" cy="16" r="4" fill="${secondary}"/><circle cx="16" cy="8" r="4" fill="none" stroke="${color}" stroke-width="2.2"/><circle cx="9" cy="21" r="4" fill="none" stroke="${color}" stroke-width="2.2"/><circle cx="23" cy="21" r="4" fill="none" stroke="${color}" stroke-width="2.2"/>`
-        };
-        return `
-          <svg width="${size}" height="${size}" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-            ${shapes[iconKey] || shapes.bolt}
-          </svg>
-        `;
-      },
-
-      // Visual Talent Tree Path Routing Diagram (SVG Flowchart)
-      getTalentPathSVG(hero) {
-        const nodes = hero.talents.visualNodes;
-        return `
-          <svg width="100%" height="175" viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L7,3 z" fill="#2563eb"/>
-              </marker>
-              <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L7,3 z" fill="#d97706"/>
-              </marker>
-            </defs>
-
-            <!-- Background Grid -->
-            <rect width="760" height="175" rx="10" fill="#f8fafc"/>
-
-            <!-- Phase Labels -->
-            <text x="85" y="22" font-size="11" font-weight="800" fill="#64748b" text-anchor="middle">STEP 1: CORE BASE</text>
-            <text x="285" y="22" font-size="11" font-weight="800" fill="#2563eb" text-anchor="middle">STEP 2: PRIMARY KEYSTONE</text>
-            <text x="495" y="22" font-size="11" font-weight="800" fill="#d97706" text-anchor="middle">STEP 3: SECONDARY BRANCH</text>
-            <text x="680" y="22" font-size="11" font-weight="800" fill="#15803d" text-anchor="middle">FINAL CAPSTONE</text>
-
-            <!-- Connecting Arrows -->
-            <line x1="155" y1="88" x2="202" y2="88" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
-            <line x1="365" y1="88" x2="412" y2="88" stroke="#d97706" stroke-width="3" marker-end="url(#arrowAmber)"/>
-            <line x1="575" y1="88" x2="612" y2="88" stroke="#15803d" stroke-width="3" marker-end="url(#arrowBlue)"/>
-
-            <!-- Node 1: Base Tree -->
-            <rect x="15" y="45" width="140" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-            <circle cx="85" cy="68" r="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-            <text x="85" y="72" font-size="11" font-weight="800" fill="#2563eb" text-anchor="middle">1</text>
-            <text x="85" y="96" font-size="12" font-weight="800" fill="#0f172a" text-anchor="middle">${nodes[0].title}</text>
-            <text x="85" y="114" font-size="10" fill="#475569" text-anchor="middle">${nodes[0].sub}</text>
-
-            <!-- Node 2: Primary Keystone -->
-            <rect x="210" y="40" width="155" height="96" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
-            <circle cx="287" cy="64" r="12" fill="#2563eb"/>
-            <text x="287" y="68" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
-            <text x="287" y="93" font-size="12" font-weight="800" fill="#1e3a8a" text-anchor="middle">${nodes[1].title}</text>
-            <text x="287" y="112" font-size="10" fill="#1d4ed8" text-anchor="middle">${nodes[1].sub}</text>
-
-            <!-- Node 3: Secondary Branch -->
-            <rect x="420" y="45" width="155" height="86" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
-            <circle cx="497" cy="68" r="12" fill="#f59e0b"/>
-            <text x="497" y="72" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
-            <text x="497" y="96" font-size="12" font-weight="800" fill="#78350f" text-anchor="middle">${nodes[2].title}</text>
-            <text x="497" y="114" font-size="10" fill="#92400e" text-anchor="middle">${nodes[2].sub}</text>
-
-            <!-- Node 4: Final Capstone -->
-            <rect x="620" y="45" width="125" height="86" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
-            <circle cx="682" cy="68" r="12" fill="#16a34a"/>
-            <text x="682" y="72" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">★</text>
-            <text x="682" y="96" font-size="12" font-weight="800" fill="#14532d" text-anchor="middle">${nodes[3].title}</text>
-            <text x="682" y="114" font-size="10" fill="#15803d" text-anchor="middle">${nodes[3].sub}</text>
-
-            <!-- Bottom Legend -->
-            <text x="380" y="160" font-size="11" font-weight="600" fill="#64748b" text-anchor="middle">
-              Recommended Point Split: ~65% Primary Tree Keystones • ~35% Secondary Utility/Rage Nodes
-            </text>
-          </svg>
-        `;
-      }
-    };
-
-    /**
-     * =========================================================================
-     * MODULAR HERO DATABASE (v0.2.0 — 12 HEROES WITH VISUAL METADATA)
-     * =========================================================================
-     */
-    const HERO_DATABASE = [
+    const HEROES = [
       {
-        id: "rubina",
-        name: "Rubina",
-        artStyle: "blade",
-        epithet: "Crimson Valkyrie",
-        rarity: "Legendary",
-        specialty: "Infantry",
-        roles: ["Open Field", "Rally Lead", "PvP"],
-        tier: "S+ Tier",
-        acquisition: "Top Commander / Lucky Roulette",
-        summary: "Premier frontline Infantry commander combining heavy AoE skill damage, shield generation, and sustained March Speed & HP buffs.",
-        story: "Once a decorated tactical instructor before the outbreak, Rubina forged an elite vanguard unit out of scattered survivors. Wielding a custom kinetic halberd, she leads every charge from the front line, turning desperate defensive holds into devastating counter-offensives.",
-        skillPriority: ["Skill 1", "Skill 4", "Skill 2", "Skill 3"],
-        skillPriorityTip: "Lock Skill 1 at Level 5 before starring up to maximize her primary AoE Rage burst, then prioritize Skill 4 for overall Infantry stat scaling.",
+        id: "norah",
+        name: "Norah",
+        wave: "Wave 3",
+        role: "Vanguard / Utility",
+        rarity: "SSR (Draft)",
+        baseStats: { attack: 118, defense: 142, hp: 1640, speed: 104 },
         skills: [
-          { icon: "slash", name: "1. Scarlet Tempest (Active)", type: "Rage Skill • 1000 Rage", desc: "Deals heavy direct skill damage to up to 3 targets in a forward fan area and applies a Bleeding effect dealing additional damage over 3 seconds.", scaling: "Direct DMG Factor: 600 / 800 / 1000 / 1200 / 1500 | Bleed DMG: 100 / 130 / 160 / 200 / 250 per sec" },
-          { icon: "bolt", name: "2. Vanguard's Resolve (Passive)", type: "Field & Rally Buff", desc: "Increases Infantry Squad ATK and March Speed. When squad strength is above 50%, basic attacks have a chance to grant bonus Rage.", scaling: "Infantry ATK: +10% / 14% / 18% / 24% / 30% | March Speed: +5% / 7% / 9% / 12% / 15%" },
-          { icon: "shield", name: "3. Iron Bulwark (Passive)", type: "Sustain & Shield", desc: "Reduces all skill damage taken by Infantry units and grants a temporary damage-absorbing shield every 10 seconds in combat.", scaling: "Skill DMG Taken: -6% / 9% / 12% / 16% / 20% | Shield Factor: 250 / 320 / 400 / 500 / 600" },
-          { icon: "fury", name: "4. Unyielding Fury (Passive)", type: "Combat Scaling", desc: "Increases Infantry Squad HP and boosts all Skill Damage dealt when leading a Rally or fighting in the Open Field.", scaling: "Infantry HP: +10% / 14% / 18% / 24% / 30% | Skill DMG Bonus: +6% / 9% / 12% / 16% / 20%" },
-          { icon: "crown", name: "Awakened: Crimson Ascension", type: "Awakening Enhancement", desc: "Enhances Scarlet Tempest: targets hit have their Defense reduced by 20% for 4 seconds, and Rubina immediately restores 100 Rage.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
+          { code: "S1", name: "Aegis Pulse", desc: "Frontline shield & ward buff (placeholder)." },
+          { code: "S2", name: "Tactical Surge", desc: "Cooldown acceleration & team poise (placeholder)." },
+          { code: "S3", name: "Bastion Call", desc: "Damage reduction aura for squad (placeholder)." }
         ],
-        pairings: [
-          { partnerId: "adut", partnerName: "Adut", tag: "Best-in-Slot Meta", notes: "Rubina provides sustained Infantry HP/shields and defense shred while Adut delivers massive burst synergy. Run Rubina as Lead for Skill/Infantry tree flexibility." },
-          { partnerId: "raigoro", partnerName: "Raigoro", tag: "High Survivability", notes: "Combines layered shields and counter-attack durability, making the march extremely punishing to swarm in chaotic group battles." },
-          { partnerId: "tom", partnerName: "Tom", tag: "Budget / F2P Friendly", notes: "Tom's healing and damage mitigation pair smoothly with Rubina's offensive output for low-spenders building their first Infantry march." }
+        synergies: [
+          { partner: "Bard", note: "Tempo + Shielding pairing (placeholder)" },
+          { partner: "Nakano", note: "Flank pressure + sustain pairing (placeholder)" }
         ],
-        talents: {
-          primaryTree: "Infantry Tree (Core Stats & Durability)",
-          secondaryTree: "Skill Tree (Rage Engine & Skill DMG)",
-          visualNodes: [
-            { title: "Infantry Core", sub: "HP & DEF Nodes" },
-            { title: "Skill Rage Engine", sub: "Rejuvenate / Clarity" },
-            { title: "Anti-Rider Guard", sub: "Damage Mitigation" },
-            { title: "Vanguard Apex", sub: "Max Skill + HP" }
-          ],
-          priorities: [
-            "Rush the Skill Tree first to grab Rage restoration nodes and 'Rejuvenate' so Scarlet Tempest cycles faster.",
-            "Invest remaining points into the Infantry Tree for Infantry HP, Defense, and anti-Rider damage mitigation.",
-            "Avoid 'Double-Edged Sword' in large open-field brawls where your march will be targeted by multiple enemies."
-          ]
-        }
+        talentNodes: [
+          { id: "n_off", branch: "Offense", name: "Strike Cadence", max: 25, weight: 1.2 },
+          { id: "n_def", branch: "Defense", name: "Bulwark Plating", max: 30, weight: 1.5 },
+          { id: "n_uti", branch: "Utility", name: "Command Relay", max: 25, weight: 1.0 }
+        ]
       },
       {
-        id: "adut",
-        name: "Adut",
-        artStyle: "blade",
-        epithet: "Desert Warlord",
-        rarity: "Legendary",
-        specialty: "Infantry",
-        roles: ["Open Field Burst", "Rally", "PvP"],
-        tier: "S+ Tier",
-        acquisition: "Top Commander / Legendary Exchange",
-        summary: "Explosive Infantry brawler renowned for rapid Rage cycling, massive AoE cleaves, and lethal counter-attack pressure.",
-        story: "Raised in the unforgiving arid badlands, Adut united nomadic clans under a single iron banner. His dual curved blades carve through armored lines with relentless momentum, growing deadlier the longer a battle rages.",
-        skillPriority: ["Skill 1", "Skill 2", "Skill 4", "Skill 3"],
-        skillPriorityTip: "Max Skill 1 immediately for huge AoE cleave damage, then Skill 2 to supercharge Infantry Attack and Rage generation.",
+        id: "bard",
+        name: "Bard",
+        wave: "Wave 3",
+        role: "Support / Amplifier",
+        rarity: "SSR (Draft)",
+        baseStats: { attack: 112, defense: 115, hp: 1410, speed: 118 },
         skills: [
-          { icon: "slash", name: "1. Sandstorm Cleave (Active)", type: "Rage Skill • 1000 Rage", desc: "Strikes up to 3 enemy squads in a wide arc for massive direct damage and boosts own Infantry ATK for 3 seconds.", scaling: "Direct DMG Factor: 650 / 850 / 1100 / 1350 / 1650 | Self ATK Buff: +10% / 13% / 16% / 20% / 25%" },
-          { icon: "fury", name: "2. Warlord's Momentum (Passive)", type: "Rage & Offense", desc: "Increases Infantry ATK and grants bonus Rage whenever the squad is hit by enemy skill attacks.", scaling: "Infantry ATK: +12% / 16% / 20% / 25% / 32% | Rage on Hit: +30 / 40 / 50 / 65 / 80" },
-          { icon: "shield", name: "3. Nomadic Resilience (Passive)", type: "Sustain & Mitigation", desc: "Increases Infantry Defense and reduces normal attack damage taken while in the Open Field.", scaling: "Infantry DEF: +10% / 14% / 18% / 22% / 28% | Normal DMG Taken: -5% / 8% / 11% / 14% / 18%" },
-          { icon: "bolt", name: "4. Relentless Onslaught (Passive)", type: "Execution & HP", desc: "Increases Infantry HP and amplifies all damage dealt by 20% against slowed or debuffed targets.", scaling: "Infantry HP: +10% / 13% / 16% / 20% / 25% | Bonus DMG vs Debuffed: +8% / 11% / 14% / 17% / 20%" },
-          { icon: "crown", name: "Awakened: Wrath of the Dunes", type: "Awakening Enhancement", desc: "Sandstorm Cleave ignores 25% of target Defense and triggers an extra 400-factor shockwave when squad HP is above 50%.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
+          { code: "S1", name: "Resonant Verse", desc: "Squad attack & crit tempo boost (placeholder)." },
+          { code: "S2", name: "Dissonant Chord", desc: "Enemy focus debuff & stagger (placeholder)." },
+          { code: "S3", name: "Encore Finale", desc: "Burst recovery + energy refund (placeholder)." }
         ],
-        pairings: [
-          { partnerId: "rubina", partnerName: "Rubina", tag: "Meta Infantry Duo", notes: "Rubina's defense shred and shields keep Adut above 50% HP to trigger his Awakened shockwave nonstop." },
-          { partnerId: "raigoro", partnerName: "Raigoro", tag: "Bruiser Tank", notes: "Raigoro absorbs swarm focus while Adut punishes everyone surrounding the march." },
-          { partnerId: "tom", partnerName: "Tom", tag: "F2P Infantry", notes: "Tom supplies healing sustain so Adut stays healthy throughout prolonged field skirmishes." }
+        synergies: [
+          { partner: "Norah", note: "Sustained frontline tempo (placeholder)" },
+          { partner: "Nakano", note: "High-speed burst cadence (placeholder)" }
         ],
-        talents: {
-          primaryTree: "Infantry Tree (Attack & Counter)",
-          secondaryTree: "Skill Tree (Burst & Rage)",
-          visualNodes: [
-            { title: "Infantry Offense", sub: "ATK & March Speed" },
-            { title: "Skill Burst", sub: "Skill DMG + Rage" },
-            { title: "Counter Mastery", sub: "Punish Swarms" },
-            { title: "Warlord Capstone", sub: "Max Cleave DPS" }
-          ],
-          priorities: [
-            "Prioritize Infantry ATK, March Speed, and Skill Damage nodes to maximize burst windows.",
-            "Works great either as Lead (with Infantry/Skill tree) or as Assistant behind Rubina."
-          ]
-        }
+        talentNodes: [
+          { id: "b_off", branch: "Offense", name: "Harmonic Edge", max: 25, weight: 1.1 },
+          { id: "b_def", branch: "Defense", name: "Woven Ward", max: 20, weight: 1.0 },
+          { id: "b_uti", branch: "Utility", name: "Tempo Mastery", max: 35, weight: 1.6 }
+        ]
       },
       {
-        id: "raigoro",
-        name: "Raigoro",
-        artStyle: "shield",
-        epithet: "Thunder Shogun",
-        rarity: "Legendary",
-        specialty: "Infantry",
-        roles: ["Tank", "Garrison", "Open Field Frontline"],
-        tier: "S+ Tier",
-        acquisition: "Lucky Roulette / Hero Events",
-        summary: "Indestructible Infantry juggernaut featuring massive damage shields, healing, and punishing counter-attack damage.",
-        story: "Clad in reinforced samurai-inspired composite armor, Raigoro stands unmoved at the center of the deadliest battles. Every blow struck against his shield wall feeds his electric counter-surge.",
-        skillPriority: ["Skill 1", "Skill 3", "Skill 4", "Skill 2"],
-        skillPriorityTip: "Max Skill 1 for his massive shield + damage active, then Skill 3 to stack damage reduction and counter-attack lethality.",
+        id: "nakano",
+        name: "Nakano",
+        wave: "Wave 3",
+        role: "Striker / Skirmisher",
+        rarity: "SSR (Draft)",
+        baseStats: { attack: 154, defense: 102, hp: 1320, speed: 124 },
         skills: [
-          { icon: "shield", name: "1. Aegis of Thunder (Active)", type: "Rage Skill • 1000 Rage", desc: "Grants a massive damage-absorbing shield to his squad for 4 seconds and deals AoE shock damage to up to 3 nearby enemies.", scaling: "Shield Factor: 600 / 800 / 1000 / 1250 / 1500 | AoE DMG Factor: 400 / 500 / 650 / 800 / 1000" },
-          { icon: "fury", name: "2. Bushido Resolve (Passive)", type: "Infantry Stats", desc: "Increases Infantry HP and Defense, granting bonus healing received from all sources.", scaling: "Infantry HP/DEF: +10% / 14% / 18% / 22% / 28% | Healing Bonus: +10% / 15% / 20% / 25% / 30%" },
-          { icon: "bolt", name: "3. Static Retaliation (Passive)", type: "Counter-Attack", desc: "Reduces all incoming damage and deals high counter-attack damage whenever struck by basic attacks.", scaling: "All DMG Taken: -5% / 8% / 11% / 14% / 18% | Counter DMG: +12% / 16% / 20% / 25% / 32%" },
-          { icon: "heal", name: "4. Unbroken Spirit (Passive)", type: "Sustain & Shield Synergy", desc: "While shielded, Infantry ATK increases by 25% and lightly wounded troops are healed every 5 seconds.", scaling: "Shielded ATK: +10% / 13% / 16% / 20% / 25% | Periodic Heal: 150 / 200 / 250 / 320 / 400" },
-          { icon: "crown", name: "Awakened: Storm Sovereign", type: "Awakening Enhancement", desc: "When Aegis of Thunder expires or breaks, it detonates for 600 AoE damage and slows surrounding enemies by 30%.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
+          { code: "S1", name: "Phantom Cut", desc: "Single-target strike with bonus follow-up (placeholder)." },
+          { code: "S2", name: "Shadow Step", desc: "Evasion boost & reposition (placeholder)." },
+          { code: "S3", name: "Severing Tempest", desc: "Multi-hit execution burst (placeholder)." }
         ],
-        pairings: [
-          { partnerId: "rubina", partnerName: "Rubina", tag: "Meta Frontline Wall", notes: "Double shield synergy triggers Raigoro's Skill 4 bonus ATK almost permanently in battle." },
-          { partnerId: "victor-blackwood", partnerName: "Victor Blackwood", tag: "Best Garrison Wall", notes: "The gold standard for defending Alliance Towers and Shelters against heavy rallies." },
-          { partnerId: "tom", partnerName: "Tom", tag: "Immortal Tank F2P", notes: "Insane sustain and healing output that frustrates attackers trying to focus down your frontline." }
+        synergies: [
+          { partner: "Bard", note: "Amplified crit windows (placeholder)" },
+          { partner: "Norah", note: "Safe skirmish entry behind shield (placeholder)" }
         ],
-        talents: {
-          primaryTree: "Infantry Tree (Max HP & Shield Sustain)",
-          secondaryTree: "Defense / Garrison Tree",
-          visualNodes: [
-            { title: "Infantry HP Wall", sub: "Core HP + DEF" },
-            { title: "Counter Surge", sub: "Retaliation DMG" },
-            { title: "Damage Reduction", sub: "Anti-Skill Armor" },
-            { title: "Shogun Bastion", sub: "Unkillable Anchor" }
-          ],
-          priorities: [
-            "Stack every single Infantry HP, Defense, and Damage Reduction node.",
-            "Ideal frontline anchor to draw enemy aggro while your Ranged and Rider marches deal free damage."
-          ]
-        }
-      },
-      {
-        id: "tom",
-        name: "Tom",
-        artStyle: "helmet",
-        epithet: "Iron Medic",
-        rarity: "Legendary",
-        specialty: "Infantry",
-        roles: ["Sustain Tank", "F2P Friendly", "Open Field"],
-        tier: "S Tier",
-        acquisition: "Police Station / Hero Exchange / Events",
-        summary: "Most accessible Legendary Infantry tank in the game, delivering huge troop healing and defensive mitigation.",
-        story: "A combat field surgeon who picked up heavy infantry armor when medical tents became frontlines. Tom keeps entire battalions standing long after enemy supplies run dry.",
-        skillPriority: ["Skill 1", "Skill 3", "Skill 2", "Skill 4"],
-        skillPriorityTip: "Max Skill 1 first for huge active healing + damage reduction; easy to build via daily Police Station searches.",
-        skills: [
-          { icon: "heal", name: "1. Emergency Triage (Active)", type: "Rage Skill • 1000 Rage", desc: "Heals a massive portion of lightly wounded troops and reduces all damage taken by the squad for 4 seconds.", scaling: "Heal Factor: 600 / 800 / 1000 / 1250 / 1500 | DMG Reduction: 10% / 13% / 16% / 20% / 25%" },
-          { icon: "shield", name: "2. Armored Platoon (Passive)", type: "Infantry Stats", desc: "Increases Infantry Squad HP and Defense in all combat modes.", scaling: "Infantry HP: +10% / 13% / 16% / 20% / 25% | Infantry DEF: +10% / 13% / 16% / 20% / 25%" },
-          { icon: "fury", name: "3. Counter-Strike Protocol (Passive)", type: "Thorn Damage", desc: "Increases counter-attack damage and grants a chance when hit to restore 50 Rage.", scaling: "Counter DMG: +10% / 14% / 18% / 24% / 30% | Rage Proc Chance: 15% / 20% / 25% / 30% / 35%" },
-          { icon: "crown", name: "4. Last Man Standing (Passive)", type: "Low-HP Resilience", desc: "When squad strength drops below 50%, increases Infantry ATK and boosts all healing effects by 30%.", scaling: "Low-HP ATK: +12% / 16% / 20% / 25% / 30% | Healing Boost: +15% / 20% / 25% / 30%" },
-          { icon: "heal", name: "Awakened: Miracle Field", type: "Awakening Enhancement", desc: "Emergency Triage also heals up to 2 nearby allied squads for 50% of the primary heal value.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
-        ],
-        pairings: [
-          { partnerId: "rubina", partnerName: "Rubina", tag: "Best F2P / Mid-Spend", notes: "Rubina brings the lethal AoE damage while Tom keeps the march healed and tanky." },
-          { partnerId: "raigoro", partnerName: "Raigoro", tag: "Ultra Sustain", notes: "Near-impossible to kill in open field brawls; generates massive positive hospital trades." },
-          { partnerId: "charlie", partnerName: "Charlie", tag: "Starter Infantry", notes: "Great early-game frontline pairing while transitioning from Elite to Legendary heroes." }
-        ],
-        talents: {
-          primaryTree: "Infantry Tree (HP & Healing Sustain)",
-          secondaryTree: "Defense Tree (Damage Mitigation)",
-          visualNodes: [
-            { title: "Infantry HP", sub: "Core Durability" },
-            { title: "Medic Sustain", sub: "Healing & Mitigation" },
-            { title: "Rage on Hit", sub: "Faster Triage Casts" },
-            { title: "Field Anchor", sub: "Positive Hospital Trades" }
-          ],
-          priorities: [
-            "Focus on Infantry HP and Defense so your heals scale off a larger troop pool.",
-            "Best value F2P Legendary hero to invest in early."
-          ]
-        }
-      },
-      {
-        id: "felix",
-        name: "Felix",
-        artStyle: "goggles",
-        epithet: "Phantom Rider",
-        rarity: "Legendary",
-        specialty: "Rider",
-        roles: ["Open Field", "Hit & Run", "Rally"],
-        tier: "S+ Tier",
-        acquisition: "Top Commander / Hero Exchange",
-        summary: "High-mobility Rider powerhouse built for surgical flank strikes, rapid Rage generation, and devastating single-target bursts.",
-        story: "A former street racer and reconnaissance courier who mapped the ruined highways faster than zombie hordes could close them. Felix treats the wasteland like a racetrack, striking high-value enemy backlines before they can react.",
-        skillPriority: ["Skill 1", "Skill 2", "Skill 4", "Skill 3"],
-        skillPriorityTip: "Max Skill 1 first for maximum single-target burst, followed immediately by Skill 2 to unlock top Rider ATK and March Speed.",
-        skills: [
-          { icon: "bolt", name: "1. Overdrive Strike (Active)", type: "Rage Skill • 1000 Rage", desc: "Deals massive single-target skill damage to the enemy squad and slows their March Speed for 3 seconds.", scaling: "Direct DMG Factor: 700 / 950 / 1200 / 1500 / 1800 | Slow: 15% / 20% / 25% / 30% / 40%" },
-          { icon: "slash", name: "2. Nitrous Surge (Passive)", type: "Mobility & Offense", desc: "Boosts Rider ATK and March Speed. After leaving combat, March Speed increases further for 5 seconds.", scaling: "Rider ATK: +12% / 16% / 20% / 25% / 32% | March Speed: +8% / 11% / 14% / 17% / 20%" },
-          { icon: "shield", name: "3. Evasive Drift (Passive)", type: "Combat Evasion", desc: "Increases Rider Defense and grants a chance when taking skill damage to reduce incoming damage and boost counter-attack damage.", scaling: "Rider DEF: +10% / 14% / 18% / 22% / 28% | DMG Reduction Proc: 15% / 20% / 25% / 30% / 35%" },
-          { icon: "fury", name: "4. Apex Predator (Passive)", type: "Executioner", desc: "Increases Rider HP and deals bonus damage to enemy squads with less than 50% troop capacity remaining.", scaling: "Rider HP: +10% / 13% / 16% / 20% / 25% | Bonus DMG vs <50% HP: +8% / 12% / 16% / 20% / 25%" },
-          { icon: "crown", name: "Awakened: Sonic Boom", type: "Awakening Enhancement", desc: "Overdrive Strike now hits up to 2 additional nearby targets for 50% splash damage and grants +25% March Speed for 3 seconds.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
-        ],
-        pairings: [
-          { partnerId: "elena", partnerName: "Elena", tag: "Meta Open Field", notes: "Unmatched map mobility and rapid Rage cycling; ideal for hunting enemy Ranged marches and intercepting reinforcements." },
-          { partnerId: "cynthia-calamity", partnerName: "Cynthia Calamity", tag: "Flexible Burst", notes: "Pairs Felix's Rider speed with Cynthia's universal skill amplification for aggressive hit-and-run skirmishes." },
-          { partnerId: "ammara", partnerName: "Ammara", tag: "Hybrid Control", notes: "Ammara's debuffs and sustain give Felix extra staying power during extended raids." }
-        ],
-        talents: {
-          primaryTree: "Rider Tree (Speed & Strike Power)",
-          secondaryTree: "Skill Tree (Burst & Rage Cycle)",
-          visualNodes: [
-            { title: "Rider Velocity", sub: "March Speed + ATK" },
-            { title: "Skill Overdrive", sub: "Clarity & Rage Gain" },
-            { title: "Flank Assassin", sub: "Anti-Ranged Bonus" },
-            { title: "Phantom Capstone", sub: "Hit & Run Burst" }
-          ],
-          priorities: [
-            "Take key March Speed nodes in the Rider Tree so you can always dictate engagements and disengage safely.",
-            "Path into the Skill Tree for 'Clarity' and Rage-on-skill-cast nodes to chain Overdrive Strikes."
-          ]
-        }
-      },
-      {
-        id: "elena",
-        name: "Elena",
-        artStyle: "goggles",
-        epithet: "Crimson Comet",
-        rarity: "Legendary",
-        specialty: "Rider",
-        roles: ["Open Field", "PvE Speed", "Flanker"],
-        tier: "S+ Tier",
-        acquisition: "Lucky Roulette / Hero Events",
-        summary: "Blazing-fast Rider commander with elite Rage regeneration, skill spam, and unmatched map traversal.",
-        story: "A former air-show stunt pilot who traded wings for a turbo-charged interceptor bike. Elena strikes like lightning across the battlefield, vanishing before enemy infantry can even raise their shields.",
-        skillPriority: ["Skill 1", "Skill 2", "Skill 4", "Skill 3"],
-        skillPriorityTip: "Max Skill 1 and Skill 2 first to unlock her signature Rage battery engine and high-speed Rider offense.",
-        skills: [
-          { icon: "bolt", name: "1. Comet Barrage (Active)", type: "Rage Skill • 1000 Rage", desc: "Deals rapid multi-hit skill damage to the target and grants Elena +20% March Speed for 3 seconds.", scaling: "Direct DMG Factor: 650 / 850 / 1100 / 1350 / 1600 | Speed Buff: +10% / 12% / 15% / 18% / 20%" },
-          { icon: "fury", name: "2. Turbocharger (Passive)", type: "Rage Engine", desc: "Increases Rider ATK and restores bonus Rage every time Elena or her assistant casts an Active Skill.", scaling: "Rider ATK: +10% / 14% / 18% / 24% / 30% | Rage Restored: +40 / 55 / 70 / 85 / 100" },
-          { icon: "shield", name: "3. Slipstream (Passive)", type: "Mobility & Evasion", desc: "Increases March Speed and reduces skill damage taken while moving or flanking.", scaling: "March Speed: +6% / 9% / 12% / 15% / 20% | Skill DMG Taken: -5% / 8% / 11% / 14% / 18%" },
-          { icon: "slash", name: "4. Shock Cavalry (Passive)", type: "Rider Stats", desc: "Increases Rider HP and boosts basic attack critical strike damage.", scaling: "Rider HP: +10% / 13% / 16% / 20% / 25% | Crit DMG: +10% / 15% / 20% / 25% / 30%" },
-          { icon: "crown", name: "Awakened: Supernova Trail", type: "Awakening Enhancement", desc: "Every 3rd Active Skill cast deals an additional 500 AoE damage and reduces enemy Defense by 20% for 3 seconds.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
-        ],
-        pairings: [
-          { partnerId: "felix", partnerName: "Felix", tag: "Best-in-Slot Rider", notes: "Turbocharger feeds Felix non-stop Rage so both commanders chain active bursts every few seconds." },
-          { partnerId: "cynthia-calamity", partnerName: "Cynthia Calamity", tag: "Speed PvE & Skirmish", notes: "Top tier for fast zombie rallies, PvE Adventure speed-clears, and hit-and-run field play." },
-          { partnerId: "ammara", partnerName: "Ammara", tag: "Control Cavalry", notes: "Combines Elena's speed with Ammara's crippling debuffs to trap fleeing targets." }
-        ],
-        talents: {
-          primaryTree: "Rider Tree (Mobility & ATK)",
-          secondaryTree: "Skill Tree (Infinite Rage Loop)",
-          visualNodes: [
-            { title: "Rider Speed", sub: "Map Control" },
-            { title: "Rage Battery", sub: "Rejuvenate + Turbo" },
-            { title: "Crit Velocity", sub: "Burst Scaling" },
-            { title: "Comet Apex", sub: "Non-Stop Skill Spam" }
-          ],
-          priorities: [
-            "Maximize Rage restoration in the Skill Tree to abuse her Turbocharger passive.",
-            "Use her superior speed to pick off isolated Ranged marches."
-          ]
-        }
-      },
-      {
-        id: "julia",
-        name: "Julia",
-        artStyle: "crosshair",
-        epithet: "Deadeye Marksman",
-        rarity: "Legendary",
-        specialty: "Ranged",
-        roles: ["Rally Lead", "Open Field DPS", "Siege"],
-        tier: "S+ Tier",
-        acquisition: "Lucky Roulette / Hero Events",
-        summary: "Lethal Ranged artillery specialist capable of melting Infantry frontlines from afar with critical strike multipliers.",
-        story: "A competitive Olympic sharpshooter turned wasteland sniper. From elevated vantage points, Julia coordinates long-range fireteams with mathematical precision, neutralizing armored threats before they ever reach friendly barricades.",
-        skillPriority: ["Skill 1", "Skill 3", "Skill 4", "Skill 2"],
-        skillPriorityTip: "Max Skill 1 first, then prioritize Skill 3 to unlock her critical damage multiplier before finishing Skill 4 and Skill 2.",
-        skills: [
-          { icon: "crosshair", name: "1. Killzone Barrage (Active)", type: "Rage Skill • 1000 Rage", desc: "Unleashes a volley of precision shots dealing massive skill damage to the primary target and reducing their healing received for 4 seconds.", scaling: "Direct DMG Factor: 650 / 900 / 1150 / 1450 / 1750 | Healing Reduction: 20% / 25% / 30% / 40% / 50%" },
-          { icon: "bolt", name: "2. Elevated Vantage (Passive)", type: "Siege & Ranged ATK", desc: "Increases Ranged Squad ATK and grants bonus damage when attacking enemy shelters or strongholds.", scaling: "Ranged ATK: +12% / 16% / 20% / 25% / 32% | Stronghold/Shelter DMG: +5% / 8% / 11% / 15% / 20%" },
-          { icon: "slash", name: "3. Piercing Caliber (Passive)", type: "Critical Strike Engine", desc: "Ranged basic attacks and skills gain Critical Hit Chance and deal amplified Critical Damage, ignoring a portion of enemy Defense.", scaling: "Crit Rate: +6% / 9% / 12% / 16% / 20% | DEF Ignore: 5% / 8% / 11% / 15% / 20%" },
-          { icon: "fury", name: "4. Suppressive Fire (Passive)", type: "Squad Durability & DPS", desc: "Increases Ranged Squad HP and grants a stacking ATK buff every 4 seconds while remaining stationary in combat.", scaling: "Ranged HP: +10% / 13% / 16% / 20% / 25% | Max Stacking ATK: +15% / 18% / 21% / 25% / 30%" },
-          { icon: "crown", name: "Awakened: Heartseeker", type: "Awakening Enhancement", desc: "Killzone Barrage becomes guaranteed to Critically Strike targets afflicted with any debuff or slow effect.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
-        ],
-        pairings: [
-          { partnerId: "ammara", partnerName: "Ammara", tag: "Debuff Crit Trigger", notes: "Ammara's status debuffs instantly activate Julia's Awakened guaranteed critical hits!" },
-          { partnerId: "cynthia-calamity", partnerName: "Cynthia Calamity", tag: "AoE + Sniper DPS", notes: "Cynthia applies vulnerability debuffs to 3 targets while Julia deletes priority frontlines." },
-          { partnerId: "martin", partnerName: "Martin", tag: "PvE Boss Killer", notes: "Martin tanks bosses while Julia delivers massive single-target critical bursts." }
-        ],
-        talents: {
-          primaryTree: "Ranged Tree (Crit & Raw ATK)",
-          secondaryTree: "Skill Tree (Skill Amplification)",
-          visualNodes: [
-            { title: "Ranged Precision", sub: "ATK + Crit Rate" },
-            { title: "Armor Piercing", sub: "DEF Ignore Nodes" },
-            { title: "Skill Amplifier", sub: "Killzone Multiplier" },
-            { title: "Deadeye Capstone", sub: "Max Ranged DPS" }
-          ],
-          priorities: [
-            "Maximize Ranged ATK and Critical Damage nodes in the Ranged Tree.",
-            "Keep Julia positioned behind allied Infantry marches in group fights."
-          ]
-        }
-      },
-      {
-        id: "victor-blackwood",
-        name: "Victor Blackwood",
-        artStyle: "shield",
-        epithet: "Iron Bastion",
-        rarity: "Legendary",
-        specialty: "Infantry",
-        roles: ["Garrison Defense", "Flag Defense", "Tank"],
-        tier: "S Tier (Garrison)",
-        acquisition: "Top Commander / Legendary Recruitment",
-        summary: "Unbreakable Garrison specialist designed to hold Shelters, Watchtowers, and Alliance Flags against coordinated enemy rallies.",
-        story: "A structural engineer and former prison warden who turned an abandoned fortress into an impenetrable sanctuary. Victor knows every choke point, reinforcement angle, and counter-siege tactic needed to bleed attackers dry.",
-        skillPriority: ["Skill 1", "Skill 2", "Skill 4", "Skill 3"],
-        skillPriorityTip: "Max Skill 1 and Skill 2 first if you are an Alliance Garrison Lead; Skill 2 provides massive garrison-specific stat bonuses.",
-        skills: [
-          { icon: "shield", name: "1. Fortress Shockwave (Active)", type: "Rage Skill • 1000 Rage", desc: "Deals AoE damage to up to 4 surrounding enemy squads and reduces their ATK for 3 seconds.", scaling: "AoE DMG Factor: 500 / 650 / 800 / 1000 / 1250 | Enemy ATK Reduction: 10% / 14% / 18% / 22% / 28%" },
-          { icon: "crown", name: "2. Warden's Citadel (Passive)", type: "Garrison Core", desc: "When serving as Garrison Commander, significantly boosts Infantry DEF, HP, and Watchtower/Garrison counter-attack damage.", scaling: "Garrison INF DEF/HP: +10% / 15% / 20% / 25% / 30% | Counter DMG: +8% / 12% / 16% / 20% / 25%" },
-          { icon: "heal", name: "3. Reinforced Concrete (Passive)", type: "Damage Mitigation", desc: "Reduces all incoming Rally damage and grants a chance to heal lightly wounded troops when struck by basic attacks.", scaling: "Rally DMG Taken: -5% / 8% / 11% / 15% / 20% | Heal Factor: 150 / 200 / 250 / 320 / 400" },
-          { icon: "fury", name: "4. Unyielding Line (Passive)", type: "Infantry Endurance", desc: "Increases Infantry HP across all modes and boosts Defense further when squad strength drops below 60%.", scaling: "Infantry HP: +10% / 14% / 18% / 24% / 30% | Low-HP Bonus DEF: +10% / 15% / 20% / 25% / 30%" },
-          { icon: "shield", name: "Awakened: Impenetrable Bastion", type: "Awakening Enhancement", desc: "While garrisoning a building, reduces enemy skill damage by an additional 15% and reflects 15% of normal attack damage.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
-        ],
-        pairings: [
-          { partnerId: "raigoro", partnerName: "Raigoro", tag: "Best Garrison Combo", notes: "Creates a brick-wall defense with layered shields, healing, and AoE retaliation that forces attackers to take heavy casualties." },
-          { partnerId: "rubina", partnerName: "Rubina", tag: "Counter-Punch Garrison", notes: "Punishes attackers who try to swarm your flag or shelter with multiple open-field marches." },
-          { partnerId: "tom", partnerName: "Tom", tag: "Sustain Garrison", notes: "Continuous healing keeps garrison troop capacity high during multi-rally assaults." }
-        ],
-        talents: {
-          primaryTree: "Garrison Tree (Structure Defense)",
-          secondaryTree: "Infantry Tree (Max HP & DEF)",
-          visualNodes: [
-            { title: "Garrison Core", sub: "Tower & Flag Stats" },
-            { title: "Anti-Rally Wall", sub: "Rally DMG Reduction" },
-            { title: "Infantry Armor", sub: "HP + DEF Stacking" },
-            { title: "Citadel Capstone", sub: "Unbreakable Hold" }
-          ],
-          priorities: [
-            "Invest heavily in the Garrison Tree ONLY if you defend alliance flags/shelters.",
-            "Skip March Speed nodes since Garrison commanders remain stationary."
-          ]
-        }
-      },
-      {
-        id: "cynthia-calamity",
-        name: "Cynthia Calamity",
-        artStyle: "beret",
-        epithet: "Wasteland Maverick",
-        rarity: "Legendary",
-        specialty: "Leader",
-        roles: ["PvE Adventure", "All-Rounder", "Hybrid Field"],
-        tier: "S Tier (PvE & Flex)",
-        acquisition: "Starter / Event Milestones / Recruitment",
-        summary: "Versatile Leader-class commander excelling in PvE Adventure Mode stages, zombie hunting, and flexible mixed-troop squads.",
-        story: "Armed with twin modified hand-cannons and a fearless grin, Cynthia thrives where chaos is thickest. Whether clearing infested subway tunnels or leading mixed survivor militias, her explosive firepower turns the tide.",
-        skillPriority: ["Skill 1", "Skill 4", "Skill 2", "Skill 3"],
-        skillPriorityTip: "Max Skill 1 first for AoE clearing in PvE Adventure and open field, then Skill 4 for universal squad ATK & troop capacity.",
-        skills: [
-          { icon: "fury", name: "1. Calamity Barrage (Active)", type: "Rage Skill • 1000 Rage", desc: "Fires explosive rounds dealing AoE damage to up to 3 targets and increasing damage taken by affected enemies for 3 seconds.", scaling: "AoE DMG Factor: 550 / 750 / 950 / 1200 / 1450 | Vulnerability Debuff: +6% / 9% / 12% / 16% / 20%" },
-          { icon: "crosshair", name: "2. Zombie Hunter (Passive)", type: "PvE & Stamina Efficiency", desc: "Increases damage dealt to Zombies and Hiveminds, and grants bonus Commander EXP after battles.", scaling: "DMG vs Zombies: +15% / 22% / 29% / 37% / 45% | Bonus EXP: +10% / 15% / 20% / 25% / 30%" },
-          { icon: "heal", name: "3. Adrenaline Rush (Passive)", type: "Sustain & Speed", desc: "Increases Squad March Speed and heals a portion of lightly wounded units after using an Active Skill.", scaling: "March Speed: +5% / 8% / 11% / 14% / 18% | Post-Skill Heal Factor: 180 / 240 / 300 / 380 / 450" },
-          { icon: "crown", name: "4. Maverick's Command (Passive)", type: "Universal Leadership", desc: "Increases All-Troop ATK and raises maximum Squad Capacity, making her ideal for mixed-troop formations.", scaling: "All-Troop ATK: +8% / 11% / 14% / 18% / 22% | Squad Capacity: +3% / 5% / 7% / 9% / 12%" },
-          { icon: "bolt", name: "Awakened: Total Pandemonium", type: "Awakening Enhancement", desc: "Calamity Barrage hits up to 5 targets and grants all allied squads nearby +10% ATK for 4 seconds.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
-        ],
-        pairings: [
-          { partnerId: "martin", partnerName: "Martin", tag: "Best PvE Adventure", notes: "Martin's frontline tanking and taunts keep zombies grouped tightly so Cynthia's AoE barrage wipes waves effortlessly." },
-          { partnerId: "elena", partnerName: "Elena", tag: "High-Tempo Flex", notes: "Great for fast-paced PvE farming and early-to-mid season open-field skirmishes." },
-          { partnerId: "ammara", partnerName: "Ammara", tag: "Debuff Amplifier", notes: "Stacks vulnerability and poison debuffs for huge AoE clears in Adventure stages." }
-        ],
-        talents: {
-          primaryTree: "Leader Tree (All-Troop Stats & Capacity)",
-          secondaryTree: "Skill Tree (AoE Skill Spam)",
-          visualNodes: [
-            { title: "Leader Command", sub: "All-Troop ATK + Cap" },
-            { title: "PvE Hunter", sub: "Zombie DMG + Stamina" },
-            { title: "Skill Barrage", sub: "AoE Rage Cycle" },
-            { title: "Maverick Apex", sub: "5-Target Pandemonium" }
-          ],
-          priorities: [
-            "Focus on the Leader Tree for universal ATK/HP bonuses that work regardless of your troop composition.",
-            "Pick up PvE stamina-saving nodes early if using her primarily for Zombie rallies and Adventure Mode."
-          ]
-        }
-      },
-      {
-        id: "martin",
-        name: "Martin",
-        artStyle: "shield",
-        epithet: "Bulwark Sergeant",
-        rarity: "Legendary",
-        specialty: "Infantry",
-        roles: ["PvE Adventure Tank", "Control", "Frontline"],
-        tier: "S Tier (PvE Core)",
-        acquisition: "Starter Campaign / Police Station",
-        summary: "Essential PvE Adventure Mode anchor and crowd-control tank who taunts enemies and shields allied DPS units.",
-        story: "A veteran drill sergeant who held the quarantine perimeter for seventy-two hours straight. In squad combat, Martin draws every mutant's attention onto his riot shield so his teammates can fire in safety.",
-        skillPriority: ["Skill 1", "Skill 3", "Skill 2", "Skill 4"],
-        skillPriorityTip: "Max Skill 1 first for AoE stun/taunt control and damage reduction; indispensable for clearing high-level PvE Adventure stages.",
-        skills: [
-          { icon: "shield", name: "1. Riot Suppression (Active)", type: "Rage Skill • 1000 Rage", desc: "Slams the ground to deal AoE damage, taunt/slow enemies for 3 seconds, and boost squad Defense by 25%.", scaling: "AoE DMG Factor: 450 / 600 / 750 / 950 / 1150 | DEF Buff: +10% / 14% / 18% / 22% / 25%" },
-          { icon: "fury", name: "2. Sergeant's Discipline (Passive)", type: "Infantry & PvE Bonus", desc: "Increases Infantry HP and boosts damage dealt to Zombies and Mutant Bosses.", scaling: "Infantry HP: +10% / 13% / 16% / 20% / 25% | DMG vs Mutants: +12% / 18% / 24% / 30% / 38%" },
-          { icon: "heal", name: "3. Field Rations (Passive)", type: "Sustain & Recovery", desc: "Heals lightly wounded troops every 6 seconds in combat and reduces incoming normal attack damage.", scaling: "Periodic Heal: 160 / 210 / 260 / 320 / 400 | Normal DMG Taken: -5% / 8% / 11% / 14% / 18%" },
-          { icon: "bolt", name: "4. Hold the Line (Passive)", type: "Team Protection", desc: "When squad HP falls below 50%, grants a protective shield and boosts counter-attack damage.", scaling: "Emergency Shield: 350 / 450 / 550 / 700 / 850 | Counter DMG: +10% / 14% / 18% / 22% / 28%" },
-          { icon: "crown", name: "Awakened: Unyielding Wall", type: "Awakening Enhancement", desc: "Riot Suppression stuns affected enemies for 1.5 seconds and reduces their ATK by 20%.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
-        ],
-        pairings: [
-          { partnerId: "cynthia-calamity", partnerName: "Cynthia Calamity", tag: "Top PvE Adventure Duo", notes: "Martin groups and stuns waves while Cynthia obliterates them with Calamity Barrage." },
-          { partnerId: "ammara", partnerName: "Ammara", tag: "Control + DoT", notes: "Locks enemies inside Ammara's toxic AoE zones for maximum damage over time." },
-          { partnerId: "tom", partnerName: "Tom", tag: "Double Tank Wall", notes: "Extreme survivability for tough PvE boss encounters." }
-        ],
-        talents: {
-          primaryTree: "Infantry Tree (Tank & Crowd Control)",
-          secondaryTree: "Defense Tree (Damage Mitigation)",
-          visualNodes: [
-            { title: "Infantry Armor", sub: "Max HP + DEF" },
-            { title: "Riot Control", sub: "DEF + Mitigation" },
-            { title: "PvE Endurance", sub: "Sustain & Healing" },
-            { title: "Bulwark Apex", sub: "Unbreakable Frontline" }
-          ],
-          priorities: [
-            "Stack HP and Defense nodes to maximize his frontline tanking duration in Adventure Mode.",
-            "Pair with high-AoE backline heroes like Cynthia Calamity or Ammara."
-          ]
-        }
-      },
-      {
-        id: "ammara",
-        name: "Ammara",
-        artStyle: "hood",
-        epithet: "Venom Alchemist",
-        rarity: "Legendary",
-        specialty: "Ranged",
-        roles: ["PvE Adventure", "Debuff Support", "AoE Control"],
-        tier: "S Tier",
-        acquisition: "Hero Recruitment / Events",
-        summary: "Tactical Ranged specialist wielding bio-chemical munitions that shred enemy defenses, slow advances, and melt grouped targets.",
-        story: "A virologist who turned the pathogen's own toxins into weaponized aerosols. Ammara controls the tempo of every engagement, weakening armored enemies so allies can finish them effortlessly.",
-        skillPriority: ["Skill 1", "Skill 2", "Skill 4", "Skill 3"],
-        skillPriorityTip: "Max Skill 1 first for AoE poison damage and Defense shred, then Skill 2 to amplify Ranged ATK and debuff duration.",
-        skills: [
-          { icon: "bio", name: "1. Toxic Cloud (Active)", type: "Rage Skill • 1000 Rage", desc: "Launches a corrosive canister dealing AoE damage over 4 seconds to up to 3 targets and reducing their Defense by 25%.", scaling: "DoT Factor: 250 / 320 / 400 / 480 / 580 per sec | DEF Shred: 10% / 14% / 18% / 22% / 25%" },
-          { icon: "crosshair", name: "2. Corrosive Formula (Passive)", type: "Debuff & Ranged ATK", desc: "Increases Ranged Squad ATK and deals +20% bonus damage to enemies suffering from Defense reduction or Slow.", scaling: "Ranged ATK: +10% / 14% / 18% / 22% / 28% | Bonus vs Debuffed: +8% / 11% / 14% / 17% / 20%" },
-          { icon: "heal", name: "3. Bio-Regeneration (Passive)", type: "Sustain & Mobility", desc: "Increases March Speed and heals lightly wounded troops whenever an enemy squad is defeated nearby.", scaling: "March Speed: +5% / 8% / 11% / 14% / 18% | On-Kill Heal: 250 / 320 / 400 / 500 / 600" },
-          { icon: "fury", name: "4. Pandemic Spread (Passive)", type: "Ranged HP & AoE", desc: "Increases Ranged Squad HP and gives basic attacks a 20% chance to spread Toxic Cloud's Defense shred.", scaling: "Ranged HP: +10% / 13% / 16% / 20% / 25% | Spread Chance: 10% / 12% / 15% / 18% / 20%" },
-          { icon: "crown", name: "Awakened: Lethal Catalyst", type: "Awakening Enhancement", desc: "Toxic Cloud also slows enemies by 35% and reduces their healing received by 40% for the full duration.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
-        ],
-        pairings: [
-          { partnerId: "julia", partnerName: "Julia", tag: "Meta Ranged Synergy", notes: "Ammara's Defense shred and Slow guarantee Julia's Awakened critical hits on every barrage." },
-          { partnerId: "cynthia-calamity", partnerName: "Cynthia Calamity", tag: "PvE Wave Clear", notes: "Combines vulnerability debuffs with corrosive AoE DoTs to melt PvE Adventure stages." },
-          { partnerId: "martin", partnerName: "Martin", tag: "Adventure Control", notes: "Martin holds enemies inside Ammara's toxic cloud for full 4-second ticks." }
-        ],
-        talents: {
-          primaryTree: "Ranged Tree (Skill & Debuff DPS)",
-          secondaryTree: "Skill Tree (Faster Cloud Uptime)",
-          visualNodes: [
-            { title: "Ranged Offense", sub: "ATK + Skill DMG" },
-            { title: "Toxic Uptime", sub: "Rage Restoration" },
-            { title: "Debuff Mastery", sub: "Amplified Shred" },
-            { title: "Alchemist Apex", sub: "AoE Meltdown" }
-          ],
-          priorities: [
-            "Prioritize Rage generation and Skill Damage so Toxic Cloud stays active on targets constantly.",
-            "Superb support-DPS assistant for Julia in PvP and Cynthia/Martin in PvE."
-          ]
-        }
-      },
-      {
-        id: "charlie",
-        name: "Charlie",
-        artStyle: "helmet",
-        epithet: "Steadfast Defender",
-        rarity: "Elite",
-        specialty: "Infantry",
-        roles: ["Early-Game Tank", "PvE Frontline", "F2P Support"],
-        tier: "A Tier (Elite)",
-        acquisition: "Starter Story / Police Station Search",
-        summary: "Reliable Elite-rarity Infantry tank who anchors early-game squads and PvE Adventure stages while you save Legendary sculptures.",
-        story: "A neighborhood firefighter who refused to abandon his district when the city fell. Armed with a reinforced riot shield and heavy fire axe, Charlie puts himself between danger and anyone who needs shelter.",
-        skillPriority: ["Skill 1", "Skill 3", "Skill 2", "Skill 4"],
-        skillPriorityTip: "Max Skill 1 and Skill 3 first to maximize damage mitigation; Elite sculptures are abundant, so you can awaken Charlie quickly.",
-        skills: [
-          { icon: "shield", name: "1. Shield Bash (Active)", type: "Rage Skill • 1000 Rage", desc: "Slams forward to deal direct damage to a single target and reduce their damage dealt by 18% for 3 seconds.", scaling: "Direct DMG Factor: 400 / 520 / 650 / 800 / 1000 | Enemy DMG Reduction: 8% / 10% / 12% / 15% / 18%" },
-          { icon: "fury", name: "2. Firefighter's Grit (Passive)", type: "Infantry Defense", desc: "Increases Infantry Squad Defense and grants bonus damage against Zombies.", scaling: "Infantry DEF: +6% / 9% / 12% / 15% / 20% | DMG vs Zombies: +8% / 12% / 16% / 20% / 25%" },
-          { icon: "bolt", name: "3. Protective Stance (Passive)", type: "Damage Reduction", desc: "Reduces all incoming normal attack damage taken by the squad.", scaling: "Normal DMG Taken: -4% / 6% / 8% / 11% / 15%" },
-          { icon: "heal", name: "4. First Responder (Passive)", type: "Emergency Heal", desc: "When squad strength drops below 40%, triggers a one-time emergency heal for lightly wounded troops.", scaling: "Heal Factor: 300 / 400 / 500 / 650 / 800 (Once per battle)" },
-          { icon: "crown", name: "Awakened: Unbreakable Spirit", type: "Awakening Enhancement", desc: "Increases Infantry HP by an additional 15% and boosts Shield Bash damage reduction to 25%.", scaling: "Unlocks automatically once Skills 1–4 reach Level 5." }
-        ],
-        pairings: [
-          { partnerId: "tom", partnerName: "Tom", tag: "F2P Transition Pair", notes: "Pairs Charlie's damage reduction with Tom's heavy healing while you build a second Legendary Infantry hero." },
-          { partnerId: "martin", partnerName: "Martin", tag: "Early PvE Frontline", notes: "Double frontline protection for early-game Adventure chapters." }
-        ],
-        talents: {
-          primaryTree: "Infantry Tree (Survivability)",
-          secondaryTree: "Defense / Garrison Tree",
-          visualNodes: [
-            { title: "Infantry Grit", sub: "Core DEF + HP" },
-            { title: "Damage Guard", sub: "Normal DMG Reduction" },
-            { title: "PvE Responder", sub: "Zombie Mitigation" },
-            { title: "Elite Anchor", sub: "Early-Game Wall" }
-          ],
-          priorities: [
-            "Stack pure Infantry HP and Defense nodes to maximize frontline soak time in early PvE Adventure Mode.",
-            "Stop investing XP books past Level 40–50 once your Legendary Infantry leads are built."
-          ]
-        }
+        talentNodes: [
+          { id: "k_off", branch: "Offense", name: "Lethal Precision", max: 35, weight: 1.7 },
+          { id: "k_def", branch: "Defense", name: "Agile Parry", max: 20, weight: 1.0 },
+          { id: "k_uti", branch: "Utility", name: "Swift Pursuit", max: 25, weight: 1.2 }
+        ]
       }
     ];
 
-    /**
-     * =========================================================================
-     * UI STATE & RENDERING ENGINE
-     * =========================================================================
-     */
-    const state = {
-      search: "",
-      rarity: "ALL",
-      specialty: "ALL",
-      activeHeroId: null,
-      activeTab: "profile"
-    };
+    let selectedHeroId = HEROES[0].id;
+    let compareIds = ["norah", "bard"];
+    let allocations = loadAllocations();
 
-    const heroGrid = document.getElementById("heroGrid");
-    const emptyState = document.getElementById("emptyState");
-    const rosterCounter = document.getElementById("rosterCounter");
-    const searchInput = document.getElementById("searchInput");
-
-    function filterHeroes() {
-      const q = state.search.trim().toLowerCase();
-      return HERO_DATABASE.filter(hero => {
-        const matchesRarity = state.rarity === "ALL" || hero.rarity === state.rarity;
-        const matchesSpecialty = state.specialty === "ALL" || hero.specialty === state.specialty;
-        const matchesSearch =
-          !q ||
-          hero.name.toLowerCase().includes(q) ||
-          hero.epithet.toLowerCase().includes(q) ||
-          hero.specialty.toLowerCase().includes(q) ||
-          hero.roles.some(r => r.toLowerCase().includes(q)) ||
-          hero.summary.toLowerCase().includes(q);
-        return matchesRarity && matchesSpecialty && matchesSearch;
-      });
+    function loadAllocations() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      const init = {};
+      for (const h of HEROES) {
+        init[h.id] = {};
+        for (const t of h.talentNodes) init[h.id][t.id] = 0;
+      }
+      return init;
     }
 
-    function renderGrid() {
-      const filtered = filterHeroes();
-      rosterCounter.textContent = `Showing ${filtered.length} of ${HERO_DATABASE.length} Heroes`;
+    function saveAllocations() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(allocations));
+      } catch (_) {}
+    }
 
-      if (filtered.length === 0) {
-        heroGrid.innerHTML = "";
-        emptyState.style.display = "block";
-        return;
-      }
+    function getSpentPoints(heroId) {
+      const hero = HEROES.find(h => h.id === heroId);
+      return hero.talentNodes.reduce((sum, t) => sum + (Number(allocations[heroId]?.[t.id]) || 0), 0);
+    }
 
-      emptyState.style.display = "none";
-      heroGrid.innerHTML = filtered.map(hero => `
-        <article class="hero-card ${hero.rarity}" data-id="${hero.id}" tabindex="0" role="button" aria-label="Inspect ${hero.name}">
-          <div class="card-banner-art">
-            <div class="portrait-frame">
-              ${VISUAL_ENGINE.getHeroPortraitSVG(hero, 64)}
-            </div>
-            <div class="banner-right-badges">
-              <span class="badge badge-rarity-${hero.rarity}">${hero.rarity}</span>
-              <span class="badge badge-tier">${hero.tier}</span>
-            </div>
+    function getEffectiveRating(hero) {
+      const baseSum = hero.baseStats.attack + hero.baseStats.defense + Math.round(hero.baseStats.hp / 10) + hero.baseStats.speed;
+      const bonus = hero.talentNodes.reduce((sum, t) => sum + (Number(allocations[hero.id]?.[t.id]) || 0) * t.weight, 0);
+      return Math.round(baseSum + bonus * 10);
+    }
+
+    function renderRoster() {
+      const container = document.getElementById("rosterList");
+      container.innerHTML = "";
+
+      for (const hero of HEROES) {
+        const div = document.createElement("div");
+        div.className = "roster-item" + (hero.id === selectedHeroId ? " selected" : "");
+        div.tabIndex = 0;
+        div.setAttribute("role", "button");
+
+        const spent = getSpentPoints(hero.id);
+        div.innerHTML = `
+          <div>
+            <div><strong>${hero.name}</strong> <span class="wave-tag">${hero.wave}</span></div>
+            <div class="muted">${hero.role} · ${spent}/${MAX_TALENT_POINTS} pts</div>
           </div>
+          <span class="muted">Select</span>
+        `;
 
-          <div class="card-body-pad">
-            <div>
-              <div class="card-meta">
-                <h2>${hero.name}</h2>
-                <div class="hero-epithet">${hero.epithet}</div>
-                <div class="badge-row">
-                  <span class="badge badge-specialty">
-                    ${VISUAL_ENGINE.getSpecialtySVG(hero.specialty)} ${hero.specialty}
-                  </span>
-                  ${hero.roles.slice(0, 2).map(r => `<span class="badge badge-specialty">${r}</span>`).join("")}
-                </div>
-              </div>
-              <p class="card-summary">${hero.summary}</p>
-            </div>
+        const selectAction = () => {
+          selectedHeroId = hero.id;
+          renderAll();
+        };
 
-            <div>
-              <div class="mini-skill-strip" title="Skill Kit Icons">
-                <span>Skill Kit:</span>
-                ${hero.skills.slice(0, 4).map(sk => `
-                  <div class="mini-skill-dot">
-                    ${VISUAL_ENGINE.getSkillIconSVG(sk.icon, false, 16)}
-                  </div>
-                `).join("")}
-              </div>
-
-              <div class="card-footer">
-                <div class="priority-mini">Priority: <span>${hero.skillPriority.map(s => s.replace("Skill ", "")).join(" → ")}</span></div>
-                <div class="view-link">Inspect Visual Guide →</div>
-              </div>
-            </div>
-          </div>
-        </article>
-      `).join("");
-
-      document.querySelectorAll(".hero-card").forEach(card => {
-        card.addEventListener("click", () => openHeroModal(card.dataset.id));
-        card.addEventListener("keydown", (e) => {
+        div.addEventListener("click", selectAction);
+        div.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            openHeroModal(card.dataset.id);
+            selectAction();
           }
+        });
+
+        container.appendChild(div);
+      }
+    }
+
+    function renderDossierAndCalculator() {
+      const hero = HEROES.find(h => h.id === selectedHeroId);
+      const spent = getSpentPoints(hero.id);
+      const remaining = MAX_TALENT_POINTS - spent;
+      const rating = getEffectiveRating(hero);
+
+      const container = document.getElementById("dossierView");
+      container.innerHTML = `
+        <div class="dossier-top">
+          <div>
+            <h2 style="margin:0;">${hero.name} <span class="badge">${hero.wave}</span></h2>
+            <div class="muted">${hero.role} · ${hero.rarity}</div>
+          </div>
+          <div>
+            <strong>Effective Power Index:</strong> <span style="color:var(--accent);font-size:1.1rem;">${rating}</span>
+          </div>
+        </div>
+
+        <strong>Base Stats (Draft)</strong>
+        <table>
+          <thead>
+            <tr>
+              <th>ATK</th>
+              <th>DEF</th>
+              <th>HP</th>
+              <th>SPD</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${hero.baseStats.attack}</td>
+              <td>${hero.baseStats.defense}</td>
+              <td>${hero.baseStats.hp}</td>
+              <td>${hero.baseStats.speed}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="margin-top:14px;"><strong>Skill Icons &amp; Overview</strong></div>
+        <div class="skills-row">
+          ${hero.skills.map(s => `
+            <div class="skill-box">
+              <div><span class="skill-icon">${s.code}</span><strong>${s.name}</strong></div>
+              <div class="muted" style="margin-top:6px;">${s.desc}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div style="margin-top:10px;"><strong>Pairing Synergies</strong></div>
+        <div class="synergy-list">
+          ${hero.synergies.map(syn => `
+            <div class="synergy-chip"><strong>${syn.partner}:</strong> ${syn.note}</div>
+          `).join("")}
+        </div>
+
+        <div style="margin-top:18px;"><strong>Talent Point Calculator</strong></div>
+        <div class="muted">Use Tab to move directly across point inputs. Cap: ${MAX_TALENT_POINTS} points per hero.</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Branch</th>
+              <th>Talent Node</th>
+              <th>Max Cap</th>
+              <th>Weight</th>
+              <th>Allocated Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${hero.talentNodes.map(t => {
+              const val = Number(allocations[hero.id]?.[t.id]) || 0;
+              return `
+                <tr>
+                  <td>${t.branch}</td>
+                  <td>${t.name}</td>
+                  <td>${t.max}</td>
+                  <td>${t.weight.toFixed(1)}x</td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      max="${t.max}"
+                      step="1"
+                      value="${val}"
+                      data-hero="${hero.id}"
+                      data-node="${t.id}"
+                      aria-label="${t.name} points"
+                    />
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+
+        <div class="summary-bar">
+          <div>Allocated: <strong>${spent}</strong> / ${MAX_TALENT_POINTS}</div>
+          <div class="${remaining < 0 ? "over-cap" : ""}">
+            Remaining: <strong>${remaining}</strong> ${remaining < 0 ? "(Over budget cap)" : ""}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('input[type="number"]').forEach(input => {
+        input.addEventListener("change", (e) => {
+          const hId = e.target.dataset.hero;
+          const nId = e.target.dataset.node;
+          const nodeSpec = HEROES.find(h => h.id === hId).talentNodes.find(x => x.id === nId);
+          let nextVal = parseInt(e.target.value, 10);
+          if (Number.isNaN(nextVal) || nextVal < 0) nextVal = 0;
+          if (nextVal > nodeSpec.max) nextVal = nodeSpec.max;
+          allocations[hId][nId] = nextVal;
+          saveAllocations();
+          renderAll();
         });
       });
     }
 
-    function renderModalContent(hero) {
-      const modalBody = document.getElementById("modalBody");
-      modalBody.innerHTML = `
-        <!-- TAB 1: PROFILE & STORY -->
-        <div class="tab-section ${state.activeTab === "profile" ? "active" : ""}" data-section="profile">
-          <div class="profile-showcase">
-            <div class="showcase-art-box">
-              ${VISUAL_ENGINE.getHeroPortraitSVG(hero, 148)}
-              <div class="showcase-caption">${hero.rarity} • ${hero.specialty}</div>
-            </div>
-            <div class="info-grid">
-              <div class="info-box">
-                <div class="info-box-label">Commander Name</div>
-                <div class="info-box-val">${hero.name} (${hero.epithet})</div>
-              </div>
-              <div class="info-box">
-                <div class="info-box-label">Meta Tier Rating</div>
-                <div class="info-box-val" style="color:#15803d;">${hero.tier}</div>
-              </div>
-              <div class="info-box">
-                <div class="info-box-label">Primary Combat Roles</div>
-                <div class="info-box-val">${hero.roles.join(", ")}</div>
-              </div>
-              <div class="info-box">
-                <div class="info-box-label">How to Obtain</div>
-                <div class="info-box-val">${hero.acquisition}</div>
-              </div>
-            </div>
-          </div>
+    function renderComparison() {
+      const left = HEROES.find(h => h.id === compareIds[0]) || HEROES[0];
+      const right = HEROES.find(h => h.id === compareIds[1]) || HEROES[1];
 
-          <div class="lore-card">
-            <h4>Commander Biography & Backstory</h4>
-            <p>${hero.story}</p>
-          </div>
+      const optionsHtml = HEROES.map(h => `<option value="${h.id}">${h.name} (${h.wave})</option>`).join("");
 
-          <div class="talent-box">
-            <h4>Tactical Role Overview</h4>
-            <p style="font-size:0.92rem; color:var(--text-secondary);">${hero.summary}</p>
+      const container = document.getElementById("compareView");
+      container.innerHTML = `
+        <div class="dossier-top">
+          <div>
+            <h2 style="margin:0;">Side-by-Side Comparison</h2>
+            <div class="muted">Compare stats, talent point usage, power index, and synergies.</div>
+          </div>
+          <div class="toolbar">
+            <label class="muted" for="cmpLeft">Slot A:</label>
+            <select id="cmpLeft">${optionsHtml}</select>
+            <label class="muted" for="cmpRight">Slot B:</label>
+            <select id="cmpRight">${optionsHtml}</select>
           </div>
         </div>
 
-        <!-- TAB 2: SKILLS & UPGRADE PRIORITY -->
-        <div class="tab-section ${state.activeTab === "skills" ? "active" : ""}" data-section="skills">
-          <div class="priority-callout">
-            <div style="font-weight:800; font-size:0.95rem; color:var(--accent-blue);">
-              Recommended Skill Point Upgrade Priority
-            </div>
-            <div class="priority-steps">
-              ${hero.skillPriority.map((step, idx) => {
-                const skillIdx = parseInt(step.replace("Skill ", ""), 10) - 1;
-                const skObj = hero.skills[skillIdx] || hero.skills[0];
-                return `
-                  <span class="step-chip">
-                    ${idx + 1}. ${step}
-                  </span>
-                  ${idx < hero.skillPriority.length - 1 ? '<span class="step-arrow">→</span>' : ''}
-                `;
-              }).join("")}
-            </div>
-            <p style="font-size:0.86rem; color:var(--text-primary); margin-top:4px;">
-              <strong>Pro Tip:</strong> ${hero.skillPriorityTip}
-            </p>
-          </div>
-
-          ${hero.skills.map(skill => {
-            const isAwakened = skill.name.startsWith("Awakened");
-            return `
-              <div class="skill-item ${isAwakened ? "awakened" : ""}">
-                <div class="skill-icon-box">
-                  ${VISUAL_ENGINE.getSkillIconSVG(skill.icon, isAwakened, 36)}
-                </div>
-                <div class="skill-content">
-                  <div class="skill-header">
-                    <span class="skill-name">${skill.name}</span>
-                    <span class="skill-tag">${skill.type}</span>
-                  </div>
-                  <p class="skill-desc">${skill.desc}</p>
-                  <div class="skill-scaling">${skill.scaling}</div>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-
-        <!-- TAB 3: BEST HERO PAIRINGS -->
-        <div class="tab-section ${state.activeTab === "pairings" ? "active" : ""}" data-section="pairings">
-          <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:14px;">
-            Visual Lead + Assistant commander synergy cards for <strong>${hero.name}</strong>:
-          </p>
-          ${hero.pairings.map(pair => {
-            const partnerObj = HERO_DATABASE.find(h => h.id === pair.partnerId) || {
-              id: pair.partnerId,
-              name: pair.partnerName,
-              rarity: "Legendary",
-              artStyle: "helmet"
-            };
-            return `
-              <div class="pairing-card">
-                <div class="pairing-visual-row">
-                  <div class="duo-portraits">
-                    <div class="duo-unit">
-                      ${VISUAL_ENGINE.getHeroPortraitSVG(hero, 40)}
-                      <div>
-                        <div class="duo-unit-role">Lead</div>
-                        <div class="duo-unit-name">${hero.name}</div>
-                      </div>
-                    </div>
-                    <span class="duo-link-badge">+ SYNERGY +</span>
-                    <div class="duo-unit">
-                      ${VISUAL_ENGINE.getHeroPortraitSVG(partnerObj, 40)}
-                      <div>
-                        <div class="duo-unit-role">Assistant</div>
-                        <div class="duo-unit-name">${pair.partnerName}</div>
-                      </div>
-                    </div>
-                  </div>
-                  <span class="badge badge-tier">${pair.tag}</span>
-                </div>
-                <p style="font-size:0.9rem; color:var(--text-secondary);">${pair.notes}</p>
-              </div>
-            `;
-          }).join("")}
-        </div>
-
-        <!-- TAB 4: RECOMMENDED TALENT PATH -->
-        <div class="tab-section ${state.activeTab === "talents" ? "active" : ""}" data-section="talents">
-          <div class="talent-diagram-card">
-            <div class="talent-diagram-title">
-              <span>Visual Talent Tree Routing Path</span>
-              <span style="color:var(--accent-blue);">${hero.talents.primaryTree}</span>
-            </div>
-            <div class="talent-svg-wrap">
-              ${VISUAL_ENGINE.getTalentPathSVG(hero)}
-            </div>
-          </div>
-
-          <div class="info-grid" style="margin-bottom:16px;">
-            <div class="info-box">
-              <div class="info-box-label">Primary Talent Focus</div>
-              <div class="info-box-val" style="color:var(--accent-blue);">${hero.talents.primaryTree}</div>
-            </div>
-            <div class="info-box">
-              <div class="info-box-label">Secondary Talent Focus</div>
-              <div class="info-box-val">${hero.talents.secondaryTree}</div>
-            </div>
-          </div>
-
-          <div class="talent-box">
-            <h4>Step-by-Step Talent Allocation Guidelines</h4>
-            <ul class="talent-list">
-              ${hero.talents.priorities.map(item => `<li>${item}</li>`).join("")}
-            </ul>
-          </div>
-        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Attribute</th>
+              <th>${left.name} (${left.role})</th>
+              <th>${right.name} (${right.role})</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Power Index</strong></td>
+              <td>${getEffectiveRating(left)}</td>
+              <td>${getEffectiveRating(right)}</td>
+            </tr>
+            <tr>
+              <td><strong>Talent Points Used</strong></td>
+              <td>${getSpentPoints(left.id)} / ${MAX_TALENT_POINTS}</td>
+              <td>${getSpentPoints(right.id)} / ${MAX_TALENT_POINTS}</td>
+            </tr>
+            <tr>
+              <td><strong>ATK / DEF / HP / SPD</strong></td>
+              <td>${left.baseStats.attack} / ${left.baseStats.defense} / ${left.baseStats.hp} / ${left.baseStats.speed}</td>
+              <td>${right.baseStats.attack} / ${right.baseStats.defense} / ${right.baseStats.hp} / ${right.baseStats.speed}</td>
+            </tr>
+            <tr>
+              <td><strong>Core Skills</strong></td>
+              <td>${left.skills.map(s => `${s.code}: ${s.name}`).join(", ")}</td>
+              <td>${right.skills.map(s => `${s.code}: ${s.name}`).join(", ")}</td>
+            </tr>
+            <tr>
+              <td><strong>Synergy Partners</strong></td>
+              <td>${left.synergies.map(s => s.partner).join(", ")}</td>
+              <td>${right.synergies.map(s => s.partner).join(", ")}</td>
+            </tr>
+          </tbody>
+        </table>
       `;
+
+      const selLeft = document.getElementById("cmpLeft");
+      const selRight = document.getElementById("cmpRight");
+      selLeft.value = left.id;
+      selRight.value = right.id;
+
+      selLeft.addEventListener("change", (e) => {
+        compareIds[0] = e.target.value;
+        renderComparison();
+      });
+      selRight.addEventListener("change", (e) => {
+        compareIds[1] = e.target.value;
+        renderComparison();
+      });
     }
 
-    function openHeroModal(heroId) {
-      const hero = HERO_DATABASE.find(h => h.id === heroId);
-      if (!hero) return;
-
-      state.activeHeroId = heroId;
-      state.activeTab = "profile";
-
-      document.getElementById("modalHeroPortrait").innerHTML = VISUAL_ENGINE.getHeroPortraitSVG(hero, 52);
-      document.getElementById("modalHeroName").textContent = `${hero.name} — ${hero.epithet}`;
-      document.getElementById("modalHeroSub").textContent = `${hero.rarity} • ${hero.specialty} • ${hero.roles.join(" / ")}`;
-
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === "profile");
-      });
-
-      renderModalContent(hero);
-      document.getElementById("heroModal").classList.add("open");
+    function renderAll() {
+      renderRoster();
+      renderDossierAndCalculator();
+      renderComparison();
     }
 
-    // Event Listeners: Filters & Search
-    searchInput.addEventListener("input", (e) => {
-      state.search = e.target.value;
-      renderGrid();
+    document.getElementById("tabDossier").addEventListener("click", () => {
+      document.getElementById("tabDossier").classList.add("active");
+      document.getElementById("tabCompare").classList.remove("active");
+      document.getElementById("dossierView").style.display = "block";
+      document.getElementById("compareView").style.display = "none";
     });
 
-    document.querySelectorAll("#rarityFilters .pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#rarityFilters .pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.rarity = btn.dataset.rarity;
-        renderGrid();
-      });
+    document.getElementById("tabCompare").addEventListener("click", () => {
+      document.getElementById("tabCompare").classList.add("active");
+      document.getElementById("tabDossier").classList.remove("active");
+      document.getElementById("compareView").style.display = "block";
+      document.getElementById("dossierView").style.display = "none";
     });
 
-    document.querySelectorAll("#specialtyFilters .pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#specialtyFilters .pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.specialty = btn.dataset.specialty;
-        renderGrid();
-      });
-    });
-
-    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
-      state.search = "";
-      state.rarity = "ALL";
-      state.specialty = "ALL";
-      searchInput.value = "";
-      document.querySelectorAll("#rarityFilters .pill").forEach(b => b.classList.toggle("active", b.dataset.rarity === "ALL"));
-      document.querySelectorAll("#specialtyFilters .pill").forEach(b => b.classList.toggle("active", b.dataset.specialty === "ALL"));
-      renderGrid();
-    });
-
-    // Event Listeners: Hero Modal Tabs & Closing
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.activeTab = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-        const hero = HERO_DATABASE.find(h => h.id === state.activeHeroId);
-        if (hero) renderModalContent(hero);
-      });
-    });
-
-    document.getElementById("closeHeroModal").addEventListener("click", () => {
-      document.getElementById("heroModal").classList.remove("open");
-    });
-
-    document.getElementById("heroModal").addEventListener("click", (e) => {
-      if (e.target.id === "heroModal") {
-        document.getElementById("heroModal").classList.remove("open");
+    document.getElementById("btnReset").addEventListener("click", () => {
+      for (const h of HEROES) {
+        for (const t of h.talentNodes) allocations[h.id][t.id] = 0;
       }
+      saveAllocations();
+      renderAll();
     });
 
-    // Event Listeners: Changelog Modal
-    const changelogModal = document.getElementById("changelogModal");
-    document.getElementById("openChangelogBtn").addEventListener("click", () => {
-      changelogModal.classList.add("open");
-    });
-    document.getElementById("closeChangelogModal").addEventListener("click", () => {
-      changelogModal.classList.remove("open");
-    });
-    changelogModal.addEventListener("click", (e) => {
-      if (e.target === changelogModal) changelogModal.classList.remove("open");
-    });
-
-    // Initial Render
-    renderGrid();
+    renderAll();
   </script>
 </body>
 </html>
